@@ -29,6 +29,24 @@
         ],
         "createdAt": "2026-11-18T05:03:19.804Z",
         "reason": "Intentional brand design - blue glow matches site theme (blue glass gradient), user confirmed to keep, enhances readability on blurred background, controlled opacity (15%)"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "static/css/style.css"
+        ],
+        "createdAt": "2026-12-01T10:41:15.335Z",
+        "reason": "agent: animated gradient on the hero name is the project's established blue glass/gradient identity (see memory polish-means-preserve-identity); intentional, pre-existing, not part of the motion change"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T10:41:15.350Z",
+        "reason": "agent: same hero-name gradient (.gradientText), intentional brand identity, pre-existing"
       }
     ]
   }

@@ -70,7 +70,16 @@ body {
   font-family: "Ubuntu", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: var(--page-bg-color);
   color: var(--main-text-color);
-  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+/* ===== Theme switch =====
+   setupTheme() wraps the swap in a view transition: the whole page cross-fades once,
+   so the blurred photo, glass cards and text never change at different moments.
+   (No colour transition on body: it would fight the new snapshot.) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-in-out);
 }
 
 /* ===== Loading Screen ===== */
@@ -91,7 +100,7 @@ body {
   animation: loaderFailsafe 0.4s ease 4s forwards;
   justify-content: center;
   align-items: center;
-  transition: opacity 0.5s ease;
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 #simon-loading-center {
@@ -100,7 +109,7 @@ body {
   position: relative;
   border-radius: 50%;
   background: var(--loading-dot, #472eff);
-  animation: zoom 1s linear infinite;
+  animation: zoom 1.2s var(--ease-out) infinite;
 }
 
 @keyframes zoom {
@@ -135,7 +144,7 @@ body {
     var(--main-bg-color);
   background-size: cover;
   background-position: center;
-  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: translate var(--dur-glide) var(--ease-out);
   will-change: translate;
   z-index: -1;
 }
@@ -144,7 +153,6 @@ body {
 .simon-main {
   width: 100%;
   margin: 0 auto;
-  transition: transform 0.5s ease;
   max-width: 1150px;
   position: relative;
   display: flex;
@@ -181,12 +189,18 @@ body {
   aspect-ratio: auto;
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
-  transition: transform 0.3s ease, filter 0.3s ease;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    filter var(--dur-base) var(--ease-out);
 }
 
-.logo:hover {
-  transform: scale(1.02) rotate(-2deg);
-  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.3));
+/* Hover-only: a tap on a phone must not leave the avatar tilted or the tags lifted */
+@media (hover: hover) {
+  .logo:hover {
+    transform: scale(1.02) rotate(-2deg);
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.3));
+    animation: logoWiggle 0.7s ease;
+  }
 }
 
 .left-div {
@@ -238,25 +252,25 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 28px;
+  min-height: 28px;
   margin: 0px 5px 5px 0;
-  padding: 10px;
+  padding: 5px 10px;
+  line-height: 1.35;
   font-size: 13px;
   border-radius: 10px;
   background: var(--left-tag-item);
   border: 1px solid rgba(255, 255, 255, 0.05);
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-spring);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .left-tag-item:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
 }
 
 /* ===== Timeline ===== */
@@ -304,22 +318,33 @@ body {
 
 #line li:first-child .focus:first-child {
   background-color: var(--timeline-dot, #aaffcd);
-  animation: focus 1.8s ease infinite;
+}
+
+/* The pulse is a ring that scales and fades (compositor only); it used to animate box-shadow, which repaints every frame */
+#line li:first-child .focus:first-child::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--timeline-dot, #aaffcd);
+  opacity: 0;
+  pointer-events: none;
+  animation: focusPulse 2.4s var(--ease-out) infinite;
 }
 
 #line::-webkit-scrollbar {
   display: none;
 }
 
-@keyframes focus {
+@keyframes focusPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(170, 255, 205, 0.6);
+    opacity: 0.6;
+    transform: scale(1);
   }
-  70% {
-    box-shadow: 0 0 0 6px rgba(170, 255, 205, 0);
-  }
+  70%,
   100% {
-    box-shadow: 0 0 0 0 rgba(170, 255, 205, 0);
+    opacity: 0;
+    transform: scale(2.6);
   }
 }
 
@@ -451,10 +476,10 @@ body {
   align-items: center;
   justify-content: center;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-spring);
   flex-shrink: 0;
   /* Reset button defaults when used as <button> */
   cursor: pointer;
@@ -486,10 +511,10 @@ body {
   align-items: center;
   justify-content: center;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-spring);
   flex-shrink: 0;
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.08),
@@ -512,10 +537,12 @@ body {
   color: var(--tooltip-text-color);
   border: 1px solid rgb(255 255 255 / 22%);
   box-shadow: var(--shadow-strong);
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  /* hiding is immediate-ish; showing re-declares its own timing below */
+  transition:
+    transform var(--dur-instant) var(--ease-in),
+    opacity var(--dur-instant) var(--ease-in);
 }
 
-.iconItem:hover,
 .iconItem:focus-visible {
   transform: translateY(-3px) scale(1.05);
   background-color: var(--item-hover-color);
@@ -526,20 +553,108 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-.iconItem:hover .iconTip,
+/* Hover only with a real pointer: a tap on a phone would otherwise leave the button lifted */
+@media (hover: hover) {
+  .iconItem:hover {
+    transform: translateY(-3px) scale(1.05);
+    background-color: var(--item-hover-color);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.2),
+      0 4px 12px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  .iconItem:hover:active {
+    transform: translateY(-3px) scale(0.94);
+    transition-duration: var(--dur-instant);
+  }
+}
+
+/* Keyboard focus shows the tip at once; a mouse waits a beat so sweeping across the row does not strobe them */
 .iconItem:focus-visible .iconTip {
   opacity: 1;
   transform: translate(-50%, 0);
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
 }
 
-.switch:hover {
-  width: 55px;
-  background-color: var(--item-hover-color);
-  border-color: rgba(255, 255, 255, 0.15);
-  transform: scale(1.05);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  .iconItem:hover .iconTip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+    transition-delay: var(--hover-intent);
+  }
+}
+
+.iconItem:active {
+  transform: scale(0.94);
+  transition-duration: var(--dur-instant);
+}
+
+@media (hover: hover) {
+  .switch:hover {
+    background-color: var(--item-hover-color);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* ===== Copy feedback: the envelope becomes a tick (or shakes on failure) on the button itself ===== */
+.iconItem[data-copy-email] svg {
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.iconItem[data-copy-email]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  background: var(--fill);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.iconItem[data-copy-state="done"] svg {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.iconItem[data-copy-state="done"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iconItem[data-copy-state="failed"] {
+    animation: copyNudge var(--dur-base) var(--ease-out);
+  }
+}
+
+@keyframes copyNudge {
+  20%,
+  60% {
+    translate: calc(var(--lift) * -1) 0;
+  }
+  40%,
+  80% {
+    translate: var(--lift) 0;
+  }
 }
 
 /* ===== Snake Animation ===== */
@@ -560,7 +675,8 @@ body {
   font-size: 26px;
   font-weight: 700;
   margin: 20px 0;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* A heading is not a control: only its glow answers the pointer, nothing moves */
+  transition: text-shadow var(--dur-base) var(--ease-out);
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.35),
     0 4px 12px rgba(0, 0, 0, 0.28),
@@ -578,7 +694,6 @@ body {
 }
 
 .title:hover {
-  transform: translateY(-6px) scale(1.02);
   text-shadow:
     0 3px 6px rgba(0, 0, 0, 0.4),
     0 6px 18px rgba(0, 0, 0, 0.32),
@@ -603,10 +718,10 @@ body {
   padding: 16px;
   height: 115px;
   transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-spring);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.12),
     0 1px 3px rgba(0, 0, 0, 0.08),
@@ -614,25 +729,37 @@ body {
   position: relative;
 }
 
-.projectItem:hover {
-  background-color: var(--item-hover-color);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.24),
-    0 8px 16px rgba(0, 0, 0, 0.12),
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-5px);
+/* Hover only where there is a real pointer: a touch screen would keep the lift after a tap */
+@media (hover: hover) {
+  .projectItem:hover {
+    background-color: var(--item-hover-color);
+    box-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.24),
+      0 8px 16px rgba(0, 0, 0, 0.12),
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(calc(var(--lift) * -1));
+  }
+
+  .projectItem:hover .projectItemRight img {
+    transform: translateY(-3px) rotate(5deg) scale(1.08);
+  }
 }
 
+/* Pressing answers at once; letting go springs back on the slower base transition.
+   On a hover device the press keeps the same translateY()+scale() list, so the card
+   presses down without first dropping the lift. */
 .projectItem.pressed {
   transform: scale(0.97);
   background-color: var(--item-hover-color);
+  transition-duration: var(--dur-instant);
 }
 
-.projectItem:hover .projectItemRight img {
-  transform: translateY(-3px) rotate(5deg) scale(1.08);
-  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.25));
+@media (hover: hover) {
+  .projectItem:hover.pressed {
+    transform: translateY(calc(var(--lift) * -1)) scale(0.97);
+  }
 }
 
 .projectItemLeft p {
@@ -647,7 +774,9 @@ body {
   font-weight: 600;
   font-size: 16px;
   margin: 0px;
-  transition: transform 0.3s ease, color 0.3s ease;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
   color: var(--item-left-title-color);
   letter-spacing: 0.02em;
 }
@@ -660,9 +789,11 @@ body {
   justify-content: center;
 }
 
-.projectItem:hover .projectItemLeft h3 {
-  transform: translateX(3px);
-  color: #ffffff;
+@media (hover: hover) {
+  .projectItem:hover .projectItemLeft h3 {
+    transform: translateX(3px);
+    color: #ffffff;
+  }
 }
 
 .projectItemRight {
@@ -681,7 +812,7 @@ body {
   object-fit: contain;
   border-radius: 10px;
   background: transparent;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+  transition: transform var(--dur-base) var(--ease-spring);
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
 }
 
@@ -748,7 +879,9 @@ footer {
   height: 2px;
   background: var(--fill, #ffffff);
   border-radius: 2px;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition:
+    transform var(--dur-base) var(--ease-in-out),
+    opacity var(--dur-base) var(--ease-in-out);
 }
 
 .mobile-menu-btn span:nth-child(1) {
@@ -783,7 +916,7 @@ footer {
   background: var(--overlay-bg, rgba(0, 0, 0, 0.5));
   z-index: 9999;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-base) var(--ease-out);
   pointer-events: none;
 }
 
@@ -826,12 +959,14 @@ footer {
     left: 0;
     width: 260px;
     height: 100vh;
+    height: 100dvh;
     z-index: 10000;
     background: var(--mobile-menu-bg, rgba(20, 20, 20, 0.85));
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transform: translateX(-100%);
-    transition: transform 0.35s ease;
+    /* closing is quicker than opening */
+    transition: transform var(--dur-base) var(--ease-in);
     padding-top: 60px;
     padding-bottom: 20px;
     display: flex;
@@ -839,6 +974,8 @@ footer {
 
   .simon-left.active {
     transform: translateX(0);
+    transition-duration: var(--dur-slow);
+    transition-timing-function: var(--ease-out);
   }
 
   .projectList {
@@ -925,6 +1062,7 @@ footer {
   opacity: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   background: var(--overlay-bg, rgba(20, 20, 20, 0.5));
@@ -933,7 +1071,10 @@ footer {
   top: 0;
   justify-content: center;
   flex-direction: column;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  /* Leaving is quicker than arriving; visibility waits for the fade */
+  transition:
+    opacity var(--dur-fast) var(--ease-in),
+    visibility 0s linear var(--dur-fast);
   pointer-events: none;
 }
 
@@ -949,8 +1090,9 @@ footer {
   position: fixed;
   z-index: 100000;
   left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%);
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  /* Moves with transform, never with bottom: no layout work, and it can be interrupted mid-flight */
+  transform: translate(-50%, 10px);
   font-size: 15px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   display: flex;
@@ -961,19 +1103,32 @@ footer {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--timeline-border, rgba(255, 255, 255, 0.1));
   opacity: 0;
-  transition: opacity 0.3s, bottom 0.3s;
+  /* Leaving: quicker than arriving, and visibility waits for the fade so it can be seen */
+  transition:
+    opacity var(--dur-fast) var(--ease-in),
+    transform var(--dur-fast) var(--ease-in),
+    visibility 0s linear var(--dur-fast);
 }
 
 #toast-notification.show {
   visibility: visible;
   opacity: 1;
-  bottom: 50px;
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility 0s;
 }
 
 #toast-notification svg {
   width: 20px;
   height: 20px;
-  fill: #4caf50; /* Green success color */
+  flex-shrink: 0;
+  fill: #4caf50; /* success */
+}
+
+#toast-notification[data-state="error"] svg {
+  fill: #ff7a70; /* failure: never a green tick on a failure message */
 }
 
 .tc-main {
@@ -984,9 +1139,10 @@ footer {
   border: 1px solid var(--card-border-color);
   border-radius: 15px;
   display: block;
-  transition: transform 0.25s ease;
+  transition: transform var(--dur-fast) var(--ease-in);
   overflow: hidden;
-  transform: translateY(30%) scale(0.5);
+  /* transform-origin is set from the pressed icon in app.js */
+  transform: scale(0.6);
   box-shadow: var(--shadow-strong);
   position: relative;
   padding-top: 38px;
@@ -996,16 +1152,29 @@ footer {
   width: 100%;
   height: auto;
   display: block;
+  /* reserve a box so the panel does not jump when the picture arrives */
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.tc-img.is-loaded,
+.tc-img.is-error {
+  opacity: 1;
 }
 
 .tc.active {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    visibility 0s;
 }
 
 .tc-main.active {
-  transform: translateY(0) scale(1);
+  transform: scale(1);
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
 }
 
 .tc-close {
@@ -1034,8 +1203,19 @@ footer {
   user-select: none;
 }
 
+/* Visually hidden, not display:none, so Tab can reach the switch */
 .onoffswitch-checkbox {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.onoffswitch:has(.onoffswitch-checkbox:focus-visible) {
+  outline: 2px solid var(--purple-text-color, #747bff);
+  outline-offset: 3px;
+  border-radius: 50px;
 }
 
 .onoffswitch-label {
@@ -1052,8 +1232,9 @@ footer {
   align-items: center;
   width: 200%;
   height: 100%;
-  margin-left: -100%;
-  transition: margin 0.2s ease-in 0s;
+  /* the track slides with transform (no layout work); -50% of a 200% box is one container width */
+  transform: translateX(-50%);
+  transition: transform var(--dur-base) var(--ease-in-out);
 }
 
 .onoffswitch-inner:before,
@@ -1096,15 +1277,16 @@ footer {
   bottom: 12.5%;
   right: 5px;
   border-radius: 20px;
-  transition: right 0.2s ease-in 0s;
+  transition: transform var(--dur-base) var(--ease-in-out);
 }
 
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
-  margin-left: 0;
+  transform: none;
 }
 
+/* knob travel: 38px track - 14px knob - 2 x 5px inset = 14px */
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
-  right: 50%;
+  transform: translateX(-14px);
 }
 
 /* ===== Highlights ===== */
@@ -1123,7 +1305,7 @@ footer {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 /* 1px hairline, lit only near the pointer */
@@ -1163,8 +1345,8 @@ footer {
 
 /* -- Entrance: hero lines rise in, sections rise in on scroll -- */
 .js .hero-rise {
-  animation: riseIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: calc(var(--rise, 0) * 70ms + 120ms);
+  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--rise, 0) * var(--stagger-block) + 120ms);
 }
 
 header .description:nth-of-type(1) {
@@ -1183,28 +1365,36 @@ header .tanChiShe {
   --rise: 4;
 }
 
-.reveal-ready .scroll-rise {
+/* Sections no longer fade as one block (that multiplied with the cards' own fade and took ~1s).
+   Each title and card waits at its first frame until its section is reached, then rises once. */
+.reveal-ready .scroll-rise:not(.is-visible) :is(.title, .projectItem, .skill) {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.reveal-ready .scroll-rise.is-visible {
-  opacity: 1;
-  transform: none;
+.reveal-ready .scroll-rise.is-visible .title,
+.reveal-ready .scroll-rise.is-visible .skill {
+  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
 }
 
-/* cards follow their section in a short cascade; "backwards" so hover transforms still apply afterwards */
+/* cards follow in a short cascade; "backwards" so hover transforms still apply afterwards */
 .reveal-ready .scroll-rise.is-visible .projectItem {
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: calc(min(var(--i, 0), 11) * 35ms + 80ms);
+  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * var(--stagger) + 60ms);
 }
 
 @keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(var(--rise-distance));
   }
+}
+
+/* Entrances are held at their first frame until the loader lifts (html.is-ready),
+   so they play in view instead of finishing behind the overlay. */
+.js:not(.is-ready) .hero-rise,
+.js:not(.is-ready) .simon-left > *,
+.js:not(.is-ready) .left-tag-item {
+  animation-play-state: paused;
 }
 
 /* -- Sidebar: blocks slide in from the left, tags pop in one by one -- */
@@ -1226,13 +1416,18 @@ header .tanChiShe {
 }
 
 .js .simon-left > * {
-  animation: sideIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: calc(var(--s, 0) * 80ms + 60ms);
+  animation: sideIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--s, 0) * var(--stagger-block) + 60ms);
 }
 
+/* Two animations so opacity eases out (never through the spring) while only the transform overshoots */
 .js .left-tag-item {
-  animation: tagPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
-  animation-delay: calc(min(var(--i, 0), 14) * 28ms + 260ms);
+  animation:
+    tagPop var(--dur-slow) var(--ease-spring) backwards,
+    tagFade var(--dur-slow) var(--ease-out) backwards;
+  animation-delay:
+    calc(min(var(--i, 0), 7) * var(--stagger) + 60ms),
+    calc(min(var(--i, 0), 7) * var(--stagger) + 60ms);
 }
 
 @keyframes sideIn {
@@ -1244,8 +1439,13 @@ header .tanChiShe {
 
 @keyframes tagPop {
   from {
-    opacity: 0;
     transform: translateY(6px) scale(0.9);
+  }
+}
+
+@keyframes tagFade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -1253,27 +1453,20 @@ header .tanChiShe {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 6%), transparent 45%);
 }
 
-.left-tag-item {
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
+/* (the transition lives with the base .left-tag-item rule; a second definition here used to override it and drop the border-color fade) */
+@media (hover: hover) {
+  .left-tag-item:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+  }
 
-.left-tag-item:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
-}
-
-.logo:hover {
-  animation: logoWiggle 0.7s ease;
-}
-
-/* keep sideIn in the list so it isn't restarted when the hover ends */
-.js .simon-left > .logo:hover {
-  animation:
-    sideIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
-    logoWiggle 0.7s ease;
-  animation-delay: calc(var(--s, 0) * 80ms + 60ms), 0s;
+  /* keep sideIn in the list so it isn't restarted when the hover ends */
+  .js .simon-left > .logo:hover {
+    animation:
+      sideIn var(--dur-slow) var(--ease-out) backwards,
+      logoWiggle 0.7s ease;
+    animation-delay: calc(var(--s, 0) * var(--stagger-block) + 60ms), 0s;
+  }
 }
 
 @keyframes logoWiggle {
@@ -1289,11 +1482,13 @@ header .tanChiShe {
 }
 
 #line li > div:not(.focus) {
-  transition: transform 0.25s ease;
+  transition: transform var(--dur-base) var(--ease-out);
 }
 
-#line li:hover > div:not(.focus) {
-  transform: translateX(3px);
+@media (hover: hover) {
+  #line li:hover > div:not(.focus) {
+    transform: translateX(3px);
+  }
 }
 
 #line .focus {
@@ -1347,11 +1542,21 @@ header .tanChiShe {
   display: inline-block;
   width: 2px;
   height: 1.05em;
-  margin-left: 2px;
+  /* net layout width is zero (2px wide, 2px pulled back), so moving the caret never reflows the line */
+  margin: 0 -2px 0 0;
   vertical-align: -0.15em;
   background: currentColor;
   box-shadow: 0 0 8px var(--text-glow-color);
-  animation: caretBlink 1s steps(1) infinite;
+}
+
+/* Solid while typing; once the last line is done it blinks four times, then fades away */
+.tw-caret.is-idle {
+  animation: caretBlink 1s steps(1) 4;
+}
+
+.tw-caret.is-done {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 @keyframes caretBlink {
@@ -1387,7 +1592,16 @@ header .tanChiShe {
 .launcher[open] {
   display: flex;
   flex-direction: column;
-  animation: launcherIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Entrance only while actually opening, so cancelling an exit does not replay it from invisible */
+.launcher.is-entering {
+  animation: launcherIn var(--dur-base) var(--ease-out);
+}
+
+/* app.js sets data-closing, waits one --dur-fast, then calls close() */
+.launcher[open][data-closing] {
+  animation: launcherOut var(--dur-fast) var(--ease-in) forwards;
 }
 
 @keyframes launcherIn {
@@ -1397,8 +1611,35 @@ header .tanChiShe {
   }
 }
 
+@keyframes launcherOut {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+}
+
 .launcher::backdrop {
   background: rgb(0 0 0 / 35%);
+}
+
+.launcher.is-entering::backdrop {
+  animation: fadeIn var(--dur-base) var(--ease-out);
+}
+
+.launcher[data-closing]::backdrop {
+  animation: fadeOut var(--dur-fast) var(--ease-in) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
 }
 
 .launcher-form {
@@ -1563,13 +1804,7 @@ header .tanChiShe {
     animation-name: none;
   }
 
-  .js .simon-left.active > * {
-    animation-name: sideIn;
-  }
-
-  .js .simon-left.active .left-tag-item {
-    animation-name: tagPop;
-  }
+  /* The drawer opens often: it slides in as one piece and its contents do not replay their entrance */
 }
 
 @media (min-width: 801px) and (max-height: 760px) {
@@ -1592,8 +1827,8 @@ header .tanChiShe {
   }
 
   .left-tag-item {
-    height: 25px;
-    padding: 8px;
+    min-height: 25px;
+    padding: 4px 8px;
     font-size: 12px;
   }
 
@@ -1616,22 +1851,104 @@ header .tanChiShe {
 
 /* ===== Reduced Motion ===== */
 @media (prefers-reduced-motion: reduce) {
+  /* Fades and colour changes still explain what happened, so they stay, just brief.
+     Travel, scaling, rotation and anything that loops goes: those elements are shown
+     in their final state instead of being played. */
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--dur-fast) !important;
     scroll-behavior: auto !important;
+  }
+
+  .js .hero-rise,
+  .js .simon-left > *,
+  .js .left-tag-item,
+  .reveal-ready .scroll-rise.is-visible :is(.title, .skill, .projectItem),
+  .logo:hover,
+  #line li,
+  #line li:first-child .focus:first-child::after,
+  .gradientText,
+  .tw-caret,
+  .iconItem[data-copy-state="failed"],
+  .launcher[open],
+  .launcher::backdrop {
+    animation: none !important;
+  }
+
+  /* the loader's own failsafe fade-out stays; only its pulsing is replaced by a calm dot */
+  #simon-loading-center {
+    animation: none !important;
+    transform: scale(0.5);
+    opacity: 0.6;
+  }
+
+  /* hover and press answer with colour and glow only, nothing travels or scales */
+  .projectItem:hover,
+  .projectItem.pressed,
+  .left-tag-item:hover,
+  .iconItem:hover,
+  .iconItem:active,
+  .switch:hover,
+  .logo:hover,
+  .projectItem:hover .projectItemRight img,
+  .projectItem:hover .projectItemLeft h3,
+  #line li:hover > div:not(.focus),
+  .iconItem:focus-visible {
+    transform: none !important;
+  }
+
+  /* The tooltip keeps its centring but no longer slides its last 6px. */
+  .iconTip,
+  .iconItem:hover .iconTip,
+  .iconItem:focus-visible .iconTip {
+    transform: translate(-50%, 0);
   }
 
   .simon-filter {
     translate: none;
   }
 
-  .reveal-ready .scroll-rise {
+  .reveal-ready .scroll-rise:not(.is-visible) :is(.title, .projectItem, .skill) {
     opacity: 1;
+  }
+
+  /* Fades that explain a state change stay (shortened); movement goes. */
+  #toast-notification,
+  .tc,
+  .tc-img,
+  .mobile-overlay,
+  #simon-loading {
+    transition-duration: var(--dur-instant) !important;
+  }
+
+  #toast-notification,
+  #toast-notification.show {
+    transform: translate(-50%, 0);
+  }
+
+  .tc-main,
+  .tc-main.active {
     transform: none;
+  }
+
+  /* The drawer, hamburger, switch and copy icon change in place instead of sliding, morphing
+     or bouncing: only opacity and colour are left to transition. */
+  .simon-left,
+  .mobile-menu-btn span,
+  .onoffswitch-inner,
+  .onoffswitch-switch,
+  .iconItem[data-copy-email] svg,
+  .iconItem[data-copy-email]::after,
+  .skip-link {
+    transition-property: opacity, background-color, color, border-color, box-shadow !important;
+  }
+
+  /* No cross-fade snapshot: the theme change is an instant swap. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -1643,20 +1960,20 @@ header .tanChiShe {
 /* ===== Skip Link (accessibility) ===== */
 .skip-link {
   position: fixed;
-  top: -100%;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -120%);
   background: var(--purple-text-color, #747bff);
   color: #ffffff;
   padding: 8px 16px;
   border-radius: 0 0 8px 8px;
   font-size: 14px;
   z-index: 200000;
-  transition: top 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .skip-link:focus {
-  top: 0;
+  transform: translate(-50%, 0);
   color: #ffffff;
 }
 

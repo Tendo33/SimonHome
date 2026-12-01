@@ -24,44 +24,40 @@ export function ensureToast(document) {
   return toast;
 }
 
-// Toast queue to handle multiple messages
-const toastQueue = [];
-let isShowingToast = false;
+// One toast, reused. A new message replaces the current one in place instead of
+// queueing behind it, so repeated clicks never stretch the wait.
+const TOAST_ICONS = {
+  ok: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  error: "M11 7h2v7h-2zm0 9h2v2h-2z"
+};
+const TOAST_HOLD = { ok: 1800, error: 2600 };
+let toastTimerId = 0;
 
-export function showToast(document, message) {
-  toastQueue.push(message);
-
-  if (!isShowingToast) {
-    showNextToast(document);
-  }
-}
-
-function showNextToast(document) {
-  if (toastQueue.length === 0) {
-    isShowingToast = false;
-    return;
-  }
-
-  isShowingToast = true;
-  const message = toastQueue.shift();
+export function showToast(document, message, state = "ok") {
   const toast = ensureToast(document);
   const label = toast.querySelector("span");
+  const wasShowing = toast.classList.contains("show");
+  const calm = document.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   if (label) {
     label.textContent = message;
   }
 
-  toast.classList.add("show");
+  toast.dataset.state = state;
+  toast.querySelector("path")?.setAttribute("d", TOAST_ICONS[state] ?? TOAST_ICONS.ok);
 
-  if (toast.hideTimeoutId) {
-    clearTimeout(toast.hideTimeoutId);
+  // Already on screen: a tiny pop says "again" without moving anything.
+  if (wasShowing && !calm) {
+    const style = getComputedStyle(document.documentElement);
+    const fast = parseFloat(style.getPropertyValue("--dur-fast")) || 160;
+    const easing = style.getPropertyValue("--ease-out").trim() || "ease-out";
+
+    toast.animate?.([{ scale: 1 }, { scale: 1.03 }, { scale: 1 }], { duration: fast, easing });
   }
 
-  toast.hideTimeoutId = window.setTimeout(() => {
-    toast.classList.remove("show");
-    // Show next message after animation completes
-    setTimeout(() => showNextToast(document), 300);
-  }, 3000);
+  toast.classList.add("show");
+  window.clearTimeout(toastTimerId);
+  toastTimerId = window.setTimeout(() => toast.classList.remove("show"), TOAST_HOLD[state] ?? TOAST_HOLD.ok);
 }
 
 export function createPopupController({
@@ -71,7 +67,21 @@ export function createPopupController({
   image,
   closeButton
 }) {
+  const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  // One token per open, so a stale load/error from a previous preview can't touch the current one.
+  let openToken = 0;
   let lastTrigger = null;
+  let cleanTimerId = 0;
+
+  // The exit lasts --dur-fast; read it rather than hard-coding 160/300 so the two stay in step.
+  function fastDurationMs() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--dur-fast").trim();
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) {
+      return 160;
+    }
+    return raw.endsWith("ms") ? value : value * 1000;
+  }
 
   function isActive() {
     return dialog.classList.contains("active");
@@ -83,8 +93,23 @@ export function createPopupController({
     }
   }
 
+  function showImage() {
+    image.classList.add("is-loaded");
+  }
+
   function close() {
-    image.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+    // Keep the picture until the fade-out is over, otherwise the panel collapses to the 1px
+    // placeholder mid-exit. .tc is display:flex, so [hidden] does not remove it from layout
+    // and the exit transition still runs.
+    openToken += 1;
+    clearTimeout(cleanTimerId);
+    cleanTimerId = setTimeout(() => {
+      if (!isActive()) {
+        image.classList.remove("is-loaded");
+        image.src = BLANK;
+        image.alt = "Preview image";
+      }
+    }, fastDurationMs() + fastDurationMs());
     dialog.classList.remove("active");
     panel.classList.remove("active");
     dialog.hidden = true;
@@ -97,12 +122,45 @@ export function createPopupController({
 
   function open(imageUrl, trigger) {
     lastTrigger = trigger || document.activeElement;
+    clearTimeout(cleanTimerId);
+    const token = ++openToken;
+
+    image.classList.remove("is-loaded", "is-error");
+    image.alt = "Preview image";
+
+    // Reserve the real box from the button's stated size, so a portrait picture does not
+    // grow the panel after it loads.
+    const width = Number(trigger?.dataset?.previewWidth);
+    const height = Number(trigger?.dataset?.previewHeight);
+    if (width > 0 && height > 0) {
+      image.width = width;
+      image.height = height;
+    }
+
     image.src = imageUrl;
+
+    // Cached images are already complete before the load event; a same-URL reopen never fires
+    // "load" again, so check here or the panel would stay blank.
+    if (image.complete && image.naturalWidth > 0) {
+      showImage();
+    }
+
     dialog.hidden = false;
+
+    // Grow out of the icon that was pressed, so the panel says where it came from.
+    if (trigger?.getBoundingClientRect) {
+      const rect = trigger.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2 - panel.offsetLeft;
+      const originY = rect.top + rect.height / 2 - panel.offsetTop;
+      panel.style.transformOrigin = `${originX}px ${originY}px`;
+    }
+
     dialog.tabIndex = -1;
     dialog.classList.add("active");
     panel.classList.add("active");
     focusDialog();
+
+    return token;
   }
 
   function onDialogClick(event) {
@@ -131,6 +189,24 @@ export function createPopupController({
     const nextIndex = currentIndex === lastIndex ? 0 : currentIndex + 1;
     focusTargets[nextIndex].focus();
   }
+
+  // The picture fades in once it has really loaded, instead of popping in over the placeholder.
+  image.addEventListener("load", () => {
+    if (image.src !== BLANK) {
+      image.classList.remove("is-error");
+      showImage();
+    }
+  });
+
+  // A broken link still shows the panel and says why, instead of leaving an empty transparent box.
+  image.addEventListener("error", () => {
+    if (image.src === BLANK) {
+      return;
+    }
+    image.alt = "图片没加载出来，点空白处关闭";
+    image.classList.remove("is-loaded");
+    image.classList.add("is-error");
+  });
 
   dialog.addEventListener("click", onDialogClick);
   panel.addEventListener("click", (event) => event.stopPropagation());
@@ -197,73 +273,108 @@ function fallbackCopyText(document, text) {
   return copied;
 }
 
-async function copyEmail(document, navigatorImpl, email) {
+// The result shows on the button the user is looking at, not only in a toast far below.
+function flagCopy(button, state) {
+  if (!button) {
+    return;
+  }
+
+  button.dataset.copyState = state;
+  window.clearTimeout(button.copyTimerId);
+  button.copyTimerId = window.setTimeout(() => {
+    delete button.dataset.copyState;
+  }, 1400);
+}
+
+async function copyEmail(document, navigatorImpl, email, button) {
   if (!email) {
     return;
   }
 
+  const finish = (copied) => {
+    showToast(document, copied ? "邮箱已复制" : "复制失败，请手动选择邮箱", copied ? "ok" : "error");
+    flagCopy(button, copied ? "done" : "failed");
+  };
+
   try {
     if (navigatorImpl.clipboard?.writeText) {
       await navigatorImpl.clipboard.writeText(email);
-      showToast(document, "Email copied to clipboard!");
+      finish(true);
       return;
     }
 
-    const copied = fallbackCopyText(document, email);
-    showToast(document, copied ? "Email copied to clipboard!" : "Failed to copy email.");
+    finish(fallbackCopyText(document, email));
   } catch (error) {
-    const copied = fallbackCopyText(document, email);
-    showToast(document, copied ? "Email copied to clipboard!" : "Failed to copy email.");
+    finish(fallbackCopyText(document, email));
   }
 }
 
-function setupProjectCardPress(document) {
+/* One pressed card at a time. Pointer events cover mouse, pen and touch; the release is
+   listened for on the document, so pressing on one card and letting go on another can't
+   leave the first one stuck down. A touch only counts as a press after 60ms, and a scroll
+   (pointercancel) takes it back, so scrolling past cards never makes them flinch. */
+function setupProjectCardPress(windowObj, document) {
+  let pressed = null;
+  // A touch press waits ~60ms; `pending` is the card that timer belongs to, so leaving early cancels it.
+  let pending = null;
+  let timerId = 0;
+
+  const release = () => {
+    windowObj.clearTimeout(timerId);
+    pending = null;
+    pressed?.classList.remove("pressed");
+    pressed = null;
+  };
+
+  // Touch pointers report no relatedTarget, so ask the DOM what is actually under the finger.
+  const stillInside = (card, event) => {
+    if (event.relatedTarget) {
+      return card.contains(event.relatedTarget);
+    }
+
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    return Boolean(hit && card.contains(hit));
+  };
+
   document.querySelectorAll(".projectList").forEach((list) => {
-    const getCard = (event) => event.target.closest(".projectItem");
+    list.addEventListener("pointerdown", (event) => {
+      const card = event.target.closest(".projectItem");
 
-    list.addEventListener("mousedown", (event) => {
-      const card = getCard(event);
-      if (card) {
-        card.classList.add("pressed");
+      if (!card || event.button > 0) {
+        return;
       }
-    });
 
-    list.addEventListener("mouseup", (event) => {
-      const card = getCard(event);
-      if (card) {
-        card.classList.remove("pressed");
-      }
-    });
+      release();
 
-    list.addEventListener("mouseleave", () => {
-      list.querySelector(".projectItem.pressed")?.classList.remove("pressed");
-    });
-
-    list.addEventListener(
-      "touchstart",
-      (event) => {
-        const card = getCard(event);
-        if (card) {
-          card.classList.add("pressed");
+      const press = () => {
+        // Released or slid away while waiting: do not press a card the finger has left.
+        if (pending !== card) {
+          return;
         }
-      },
-      { passive: true }
-    );
+        pressed = card;
+        card.classList.add("pressed");
+      };
 
-    list.addEventListener("touchend", (event) => {
-      const card = getCard(event);
-      if (card) {
-        card.classList.remove("pressed");
+      pending = card;
+
+      if (event.pointerType === "touch") {
+        timerId = windowObj.setTimeout(press, 60);
+      } else {
+        press();
       }
     });
 
-    list.addEventListener("touchcancel", (event) => {
-      const card = getCard(event);
-      if (card) {
-        card.classList.remove("pressed");
+    // Sliding off the card while still holding the button cancels the press, including the
+    // pending touch press so it never fires after the finger has moved away.
+    list.addEventListener("pointerout", (event) => {
+      const card = pressed || pending;
+      if (card && !stillInside(card, event)) {
+        release();
       }
     });
   });
+
+  ["pointerup", "pointercancel", "dragstart"].forEach((type) => document.addEventListener(type, release));
 }
 
 function getTheme(windowObj) {
@@ -297,30 +408,63 @@ function setupTheme(windowObj, document) {
   const checkbox = document.getElementById("myonoffswitch");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
 
+  // Both snake variants are preloaded, keyed by URL, so a theme switch can set src inside the
+  // same view-transition callback and the contribution grid cross-fades with the rest of the page.
+  const snakeCache = new Map();
+
+  function snakeSrcFor(theme) {
+    return (
+      "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake" +
+      (theme === "Dark" ? "-dark" : "") +
+      ".svg"
+    );
+  }
+
+  function primeSnake(theme) {
+    const src = snakeSrcFor(theme);
+
+    if (!tanChiShe || snakeCache.has(src)) {
+      return;
+    }
+
+    const probe = new Image();
+    // Match the <img crossorigin="anonymous">, or the browser will fetch it again instead of reusing the cache.
+    probe.crossOrigin = "anonymous";
+    probe.onload = () => snakeCache.set(src, probe);
+    probe.onerror = () => snakeCache.set(src, null);
+    probe.src = src;
+  }
+
   function applyTheme(theme) {
     html.dataset.theme = theme;
     saveTheme(windowObj, theme);
 
     if (tanChiShe) {
-      const snakeSrc =
-        "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake" +
-        (theme === "Dark" ? "-dark" : "") +
-        ".svg";
+      const snakeSrc = snakeSrcFor(theme);
+      const cached = snakeCache.get(snakeSrc);
 
-      // Load with fallback to handle network failures
-      const img = new Image();
-      img.onload = () => {
+      if (cached) {
         tanChiShe.src = snakeSrc;
-      };
-      img.onerror = () => {
-        // Hide the container if image fails to load
-        const container = tanChiShe.closest('.tanChiShe');
-        if (container) {
-          container.style.display = 'none';
-        }
-        console.warn("GitHub snake animation failed to load");
-      };
-      img.src = snakeSrc;
+      } else {
+        // Not primed yet: load it, and only hide the grid if it is the current theme's grid that fails.
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          snakeCache.set(snakeSrc, img);
+          if (html.dataset.theme === theme) {
+            tanChiShe.src = snakeSrc;
+          }
+        };
+        img.onerror = () => {
+          snakeCache.set(snakeSrc, null);
+          const container = tanChiShe.closest(".tanChiShe");
+          if (container && html.dataset.theme === theme) {
+            container.style.display = "none";
+          }
+          console.warn("GitHub snake animation failed to load");
+        };
+        img.src = snakeSrc;
+      }
     }
 
     if (metaTheme) {
@@ -332,10 +476,33 @@ function setupTheme(windowObj, document) {
     }
   }
 
-  applyTheme(getTheme(windowObj));
+  const initialTheme = getTheme(windowObj);
+  applyTheme(initialTheme);
+
+  // Warm both variants in the background so the first switch is instant.
+  const prime = () => {
+    primeSnake("Light");
+    primeSnake("Dark");
+  };
+  (windowObj.requestIdleCallback ?? ((run) => windowObj.setTimeout(run, 1200)))(prime);
 
   checkbox?.addEventListener("change", () => {
-    applyTheme(checkbox.checked ? "Light" : "Dark");
+    const next = checkbox.checked ? "Light" : "Dark";
+    primeSnake(next);
+
+    // Cross-fade the whole page in one pass so the photo, glass cards and text
+    // never change at different moments. Reduced motion gets the plain swap.
+    if (typeof document.startViewTransition === "function" && !prefersReducedMotion(windowObj)) {
+      const transition = document.startViewTransition(() => applyTheme(next));
+      // A fast second toggle skips the first transition; all three promises reject then,
+      // which is expected and must not surface as an unhandled rejection.
+      transition.updateCallbackDone.catch(() => {});
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+      return;
+    }
+
+    applyTheme(next);
   });
 }
 
@@ -362,6 +529,7 @@ function setupMobileMenu(windowObj, document) {
   function openMenu() {
     menuBtn.classList.add("active");
     menuBtn.setAttribute("aria-expanded", "true");
+    menuBtn.setAttribute("aria-label", "Close sidebar");
     sidebar.classList.add("active");
     overlay.classList.add("active");
     document.body.style.overflow = "hidden";
@@ -371,6 +539,7 @@ function setupMobileMenu(windowObj, document) {
   function closeMenu() {
     menuBtn.classList.remove("active");
     menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "Open sidebar menu");
     sidebar.classList.remove("active");
     overlay.classList.remove("active");
     document.body.style.overflow = "";
@@ -420,6 +589,7 @@ function setupLoadingState(windowObj, document) {
 
   return new Promise((resolve) => {
     if (!pageLoading) {
+      document.documentElement.classList.add("is-ready");
       resolve();
       return;
     }
@@ -431,6 +601,8 @@ function setupLoadingState(windowObj, document) {
       }
 
       done = true;
+      // Entrances (hero, sidebar, tags) start now, as the loader fades, not behind it.
+      document.documentElement.classList.add("is-ready");
       pageLoading.style.opacity = "0";
       pageLoading.addEventListener("transitionend", () => pageLoading.classList.add("hidden"), { once: true });
       // Fallback in case transitionend never fires (e.g. reduced motion).
@@ -455,7 +627,8 @@ function hasFinePointer(windowObj) {
 
 /* ===== Card spotlight: feed pointer position to every card in the hovered list ===== */
 function setupCardSpotlight(windowObj, document) {
-  if (!hasFinePointer(windowObj)) {
+  // The glow follows the pointer: same gate as the parallax, so reduced motion gets a still page.
+  if (!hasFinePointer(windowObj) || prefersReducedMotion(windowObj)) {
     return;
   }
 
@@ -483,6 +656,11 @@ function setupCardSpotlight(windowObj, document) {
 /* ===== Background parallax: the blurred backdrop drifts with the pointer ===== */
 function setupParallax(windowObj, document) {
   if (!hasFinePointer(windowObj) || prefersReducedMotion(windowObj)) {
+    // An inline translate from an earlier session would beat the stylesheet's `translate: none`.
+    const still = document.querySelector(".simon-filter");
+    if (still) {
+      still.style.translate = "";
+    }
     return;
   }
 
@@ -510,6 +688,23 @@ function setupParallax(windowObj, document) {
     },
     { passive: true }
   );
+
+  // Leaving the window lets the backdrop drift home instead of freezing off-centre.
+  // The pending frame is cancelled too, or it would write the edge position back after the reset.
+  const recentre = () => {
+    x = 0;
+    y = 0;
+    if (frame) {
+      windowObj.cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    if (backdrop) {
+      backdrop.style.translate = "0px 0px";
+    }
+  };
+
+  document.documentElement.addEventListener("pointerleave", recentre);
+  windowObj.addEventListener("blur", recentre);
 }
 
 /* ===== Sidebar tags pop in one after another (index drives the CSS delay) ===== */
@@ -613,7 +808,9 @@ function setupTypewriter(windowObj, document, startAfter) {
       const current = queue[lineIndex];
 
       if (!current) {
-        // Leave the caret blinking at the end of the last line.
+        // Typing is over: blink four times, then let the caret fade out instead of blinking forever.
+        caret.classList.add("is-idle");
+        timerId = windowObj.setTimeout(() => caret.classList.add("is-done"), 4000);
         return;
       }
 
@@ -790,19 +987,82 @@ function setupLauncher(windowObj, document) {
     }
 
     windowObj.open(item.href, "_blank", "noopener,noreferrer");
-    dialog.close();
+    closeLauncher();
   }
+
+  // Leaving is animated too: data-closing plays the exit, then the dialog really closes.
+  let closing = false;
+  let closeTimerId = 0;
+
+  // The exit length comes from the same token the stylesheet uses.
+  function fastMs() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--dur-fast").trim();
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) {
+      return 160;
+    }
+    return raw.endsWith("ms") ? value : value * 1000;
+  }
+
+  function finishClose() {
+    windowObj.clearTimeout(closeTimerId);
+    dialog.removeAttribute("data-closing");
+    dialog.classList.remove("is-entering");
+    closing = false;
+
+    if (dialog.open) {
+      dialog.close();
+    }
+  }
+
+  function closeLauncher() {
+    if (!dialog.open) {
+      return;
+    }
+
+    // A second close request (Esc again, ⌘K, backdrop) closes at once instead of being ignored,
+    // so the panel can never sit invisible but modal while the timer runs.
+    if (closing || prefersReducedMotion(windowObj)) {
+      finishClose();
+      return;
+    }
+
+    closing = true;
+    dialog.setAttribute("data-closing", "");
+    closeTimerId = windowObj.setTimeout(finishClose, fastMs());
+  }
+
+  // Esc goes through the same exit instead of vanishing.
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeLauncher();
+  });
 
   function open() {
     if (dialog.open) {
+      // Already on its way out: take it back at full visibility instead of replaying the entrance.
+      if (closing) {
+        windowObj.clearTimeout(closeTimerId);
+        dialog.removeAttribute("data-closing");
+        closing = false;
+        input.focus();
+      }
       return;
     }
 
     input.value = "";
     render();
     dialog.showModal();
+    // Entrance runs only now, and is dropped once it ends, so a cancelled exit never restarts it.
+    dialog.classList.add("is-entering");
     input.focus();
   }
+
+  dialog.addEventListener("animationend", (event) => {
+    if (event.animationName === "launcherIn") {
+      dialog.classList.remove("is-entering");
+    }
+  });
 
   // Debounce function to improve search performance
   function debounce(fn, delay) {
@@ -849,7 +1109,7 @@ function setupLauncher(windowObj, document) {
   // Clicking the backdrop lands on the <dialog> element itself.
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) {
-      dialog.close();
+      closeLauncher();
     }
   });
 
@@ -865,7 +1125,7 @@ function setupLauncher(windowObj, document) {
 
     if (isShortcut) {
       event.preventDefault();
-      dialog.open ? dialog.close() : open();
+      dialog.open && !closing ? closeLauncher() : open();
     } else if (isSlash && !dialog.open) {
       event.preventDefault();
       open();
@@ -895,11 +1155,11 @@ export async function initHomePage({
   });
 
   bindActionButtons(documentObj, {
-    onCopyEmail: (email) => copyEmail(documentObj, navigatorImpl, email),
+    onCopyEmail: (email, button) => copyEmail(documentObj, navigatorImpl, email, button),
     onPreviewImage: (imageUrl, trigger) => popup.open(imageUrl, trigger)
   });
 
-  setupProjectCardPress(documentObj);
+  setupProjectCardPress(windowObj, documentObj);
   setupCardSpotlight(windowObj, documentObj);
   setupParallax(windowObj, documentObj);
   setupLauncher(windowObj, documentObj);

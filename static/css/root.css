@@ -8,6 +8,27 @@
   These are the single source of truth for theming.
 */
 
+/* ===== Motion tokens =====
+   One vocabulary for every state change. Pick the curve by what the thing is doing
+   and the duration by how often the user triggers it: the more frequent, the faster.
+*/
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); /* arriving, settling, hover: the entrance curve the project already used */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* leaving: always one step faster than arriving */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); /* in-place morphs: switch track, hamburger, theme cross-fade */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot, transform only: never colour, shadow or opacity */
+  --dur-instant: 90ms; /* press, tooltip leaving, selection */
+  --dur-fast: 160ms; /* hover colour, border, opacity, icon swap */
+  --dur-base: 240ms; /* lift, switch, toast, dialog in, theme cross-fade */
+  --dur-slow: 360ms; /* drawer, reveal, loader leaving */
+  --stagger: 30ms; /* per item in a cascade, capped at 8 steps */
+  --stagger-block: 60ms; /* between blocks: hero lines, sidebar blocks */
+  --hover-intent: 250ms; /* pointer must rest this long before a tooltip appears */
+  --dur-glide: 600ms; /* pointer-follow smoothing (backdrop parallax) */
+  --rise-distance: 12px; /* distance a revealed block travels (not --rise: that name is the hero stagger index) */
+  --lift: 3px; /* hover lift */
+}
+
 /* ===== Light Theme (default) ===== */
 :root {
   --svg-color: #ffffff;
