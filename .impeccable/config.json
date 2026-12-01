@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-12-01T10:41:15.350Z",
         "reason": "agent: same hero-name gradient (.gradientText), intentional brand identity, pre-existing"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T11:42:35.029Z",
+        "reason": "agent: .tc-img src is a 1x1 transparent GIF spacer that avoids a broken-image icon before the preview controller writes the real picture; not decorative content"
       }
     ]
   }
