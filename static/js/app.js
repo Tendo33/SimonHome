@@ -635,7 +635,6 @@ function setupTypewriter(windowObj, document, startAfter) {
     timerId = windowObj.setTimeout(step, 350);
   });
 
-  // Return cleanup function
   return () => {
     stopped = true;
     if (timerId) {
