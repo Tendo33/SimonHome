@@ -1,4 +1,4 @@
-import { initHomePage } from "./app.js?v=1.3.4";
+import { initHomePage } from "./app.js?v=1.3.5";
 
 console.log(
   `%cCopyright © ${new Date().getFullYear()} simonsun.cc`,
