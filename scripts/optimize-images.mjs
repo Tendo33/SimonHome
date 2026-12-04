@@ -108,6 +108,14 @@ const tasks = [
     height: 128,
     fit: "contain",
     options: { quality: 82 }
+  },
+  {
+    input: "static/img/services/imghub.png",
+    output: "static/img/optimized/services/imghub-card.webp",
+    width: 128,
+    height: 128,
+    fit: "contain",
+    options: { quality: 82 }
   }
 ];
 

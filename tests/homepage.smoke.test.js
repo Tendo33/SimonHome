@@ -94,6 +94,8 @@ describe("homepage smoke behavior", () => {
     expect(indexDocument.querySelector('#personal-sites-list a[href="https://status.simonsun.cc"] h3')?.textContent).toBe("uptime-polaris");
     expect(indexDocument.querySelector('#personal-sites-list a[href="https://komari.simonsun.cc/"] h3')?.textContent).toBe("Komari");
     expect(indexDocument.querySelector('#tools-list a[href="https://status.simonsun.cc"]')).toBeNull();
+    expect(indexDocument.querySelector('#tools-list a[href="https://embed.simonsun.cc/"] h3')?.textContent).toBe("ImgHub");
+    expect(indexDocument.querySelector('#tools-list a[href="https://embed.simonsun.cc/"] p')?.textContent).toBe("自建的图床📷");
     expect(indexDocument.querySelector("#projects-list h3")?.textContent).toBe("Markio");
     expect(indexDocument.querySelector("#plugins-list h3")?.textContent).toBe("zhihu2md");
   });
