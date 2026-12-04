@@ -9,6 +9,7 @@
 	<meta name="description" content="SimonSun's Personal Homepage - LLM Engineer, Open Source Enthusiast" />
 	<meta name="keywords" content="SimonSun,Simon,Jinfeng,LLM,blog,Simon主页,SimonSun引导页" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="color-scheme" content="light dark" />
 	<meta name="theme-color" content="#4a7dbd" />
 	<meta name="robots" content="index, follow" />
 	<meta name="author" content="SimonSun" />
@@ -218,8 +219,7 @@
 					👦 <span class="neonText textBackground">LLM</span> Engineer
 				</p>
 				<p class="description hero-rise" data-typewriter>
-					📝 Stay <span class="neonText textBackground">hungry</span>, Stay
-					<span class="neonText textBackground">foolish</span>.
+					📝 Stay <span class="neonText textBackground">hungry</span>, Stay <span class="neonText textBackground">foolish</span>.
 				</p>
 
 				<nav class="iconContainer hero-rise" aria-label="Social links">
@@ -292,16 +292,32 @@
 				</div>
 			</header>
 
-			<section class="scroll-rise" aria-labelledby="sites-title">
+			<nav class="section-nav hero-rise" aria-label="页面分区导航">
+				<span class="section-nav-pill" aria-hidden="true"></span>
+				<a class="section-nav-link is-active" href="#section-sites">Sites</a>
+				<a class="section-nav-link" href="#section-tools">Tools</a>
+				<a class="section-nav-link" href="#section-entertainment">Life</a>
+				<a class="section-nav-link" href="#section-projects">Projects</a>
+				<a class="section-nav-link" href="#section-plugins">Plugins</a>
+				<a class="section-nav-link" href="#section-skills">Skills</a>
+				<button class="section-nav-top" type="button" aria-label="回到顶部" aria-hidden="true" tabindex="-1">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round">
+						<path d="m18 15-6-6-6 6" />
+					</svg>
+				</button>
+			</nav>
+
+			<section id="section-sites" class="scroll-rise" aria-labelledby="sites-title">
 				<h2 id="sites-title" class="title">
-					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-						viewBox="0 0 24 24">
-						<path fill-rule="evenodd"
-							d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4Zm0 6h16v6H4v-6Z"
-							clip-rule="evenodd" />
-						<path d="M5 14h6v3H5v-3Zm7.5 0h2.5v3h-2.5v-3Zm4.5 0h2v3H17v-3Z" />
+					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+						<circle cx="12" cy="12" r="10" />
+						<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+						<path d="M2 12h20" />
 					</svg>
 					<span>Personal Sites</span>
+					<span class="title-count" aria-hidden="true">5</span>
 				</h2>
 				<div id="personal-sites-list" class="projectList">
 					<a class="projectItem site-card" target="_blank" rel="noopener noreferrer" href="https://blog.simonsun.cc/">
@@ -309,7 +325,7 @@
 							<h3>Simon's Blog</h3>
 							<p>欢迎来到我的博客👨‍💻</p>
 						</div>
-						<div class="projectItemRight">
+						<div class="projectItemRight icon-light">
 							<img src="./static/img/services/blog.png" alt="Simon's Blog icon" loading="lazy" decoding="async" width="96"
 								height="96" />
 						</div>
@@ -356,14 +372,15 @@
 				</div>
 				</section>
 
-				<section class="scroll-rise" aria-labelledby="tools-title">
+				<section id="section-tools" class="scroll-rise" aria-labelledby="tools-title">
 					<h2 id="tools-title" class="title">
-						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-							viewBox="0 0 24 24">
+						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+							stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
 							<path
-								d="M17.133 12.632v-1.8a5.406 5.406 0 0 0-4.154-5.262.955.955 0 0 0 .021-.106V3.1a1 1 0 0 0-2 0v2.364a.955.955 0 0 0 .021.106 5.406 5.406 0 0 0-4.154 5.262v1.8C6.867 15.018 5 15.614 5 16.807 5 17.4 5 18 5.538 18h12.924C19 18 19 17.4 19 16.807c0-1.193-1.867-1.789-1.867-4.175ZM8.823 19a3.453 3.453 0 0 0 6.354 0H8.823Z" />
+								d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
 						</svg>
 						<span>Tools &amp; Services</span>
+						<span class="title-count" aria-hidden="true">5</span>
 					</h2>
 					<div id="tools-list" class="projectList">
 						<a class="projectItem site-card" target="_blank" rel="noopener noreferrer" href="https://ideago.cc/">
@@ -381,7 +398,7 @@
 							<h3>variagen</h3>
 							<p>自用的一些生图工作流🎨</p>
 						</div>
-						<div class="projectItemRight">
+						<div class="projectItemRight icon-mid">
 							<img src="./static/img/optimized/services/variagen-card.webp" alt="variagen icon" loading="lazy" decoding="async"
 								width="96" height="96" />
 						</div>
@@ -391,7 +408,7 @@
 							<h3>filecodebox</h3>
 							<p>自建的文件分享🎉</p>
 						</div>
-						<div class="projectItemRight">
+						<div class="projectItemRight icon-mid">
 							<img src="./static/img/optimized/services/filecodebox-card.webp" alt="filecodebox icon" loading="lazy" decoding="async"
 								width="96" height="96" />
 						</div>
@@ -419,15 +436,15 @@
 					</div>
 					</section>
 
-					<section class="scroll-rise" aria-labelledby="entertainment-title">
+					<section id="section-entertainment" class="scroll-rise" aria-labelledby="entertainment-title">
 						<h2 id="entertainment-title" class="title">
-							<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-								viewBox="0 0 24 24">
-								<path fill-rule="evenodd"
-									d="M12 2c-.791 0-1.55.314-2.11.874l-.893.893a.985.985 0 0 1-.696.288H7.04A2.984 2.984 0 0 0 4.055 7.04v1.262a.986.986 0 0 1-.288.696l-.893.893a2.984 2.984 0 0 0 0 4.22l.893.893a.985.985 0 0 1 .288.696v1.262a2.984 2.984 0 0 0 2.984 2.984h1.262c.261 0 .512.104.696.288l.893.893a2.984 2.984 0 0 0 4.22 0l.893-.893a.985.985 0 0 1 .696-.288h1.262a2.984 2.984 0 0 0 2.984-2.984V15.7c0-.261.104-.512.288-.696l.893-.893a2.984 2.984 0 0 0 0-4.22l-.893-.893a.985.985 0 0 1-.288-.696V7.04a2.984 2.984 0 0 0-2.984-2.984h-1.262a.985.985 0 0 1-.696-.288l-.893-.893A2.984 2.984 0 0 0 12 2Zm3.683 7.73a1 1 0 1 0-1.414-1.413l-4.253 4.253-1.277-1.277a1 1 0 0 0-1.415 1.414l1.985 1.984a1 1 0 0 0 1.414 0l4.96-4.96Z"
-									clip-rule="evenodd" />
+							<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+								stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+								<path
+									d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
 							</svg>
 							<span>Entertainment &amp; Life</span>
+							<span class="title-count" aria-hidden="true">4</span>
 						</h2>
 						<div id="entertainment-list" class="projectList">
 							<a class="projectItem site-card" target="_blank" rel="noopener noreferrer" href="https://moodshaker.de/">
@@ -472,14 +489,15 @@
 				</div>
 			</section>
 
-			<section class="scroll-rise" aria-labelledby="projects-title">
+			<section id="section-projects" class="scroll-rise" aria-labelledby="projects-title">
 				<h2 id="projects-title" class="title">
-					<svg aria-hidden="true" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-						<path
-							d="M629.333333 202.666667v213.333333h277.333334v448h-512v-213.333333h-277.333334v-448h512z m213.333334 277.333333h-213.333334v170.666667h-170.666666v149.333333h384v-320z m-277.333334-213.333333h-384v320h213.333334v-170.666667h170.666666v-149.333333z m0 213.333333h-106.666666v106.666667h106.666666v-106.666667z">
-						</path>
+					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+						<polyline points="4 17 10 11 4 5" />
+						<line x1="12" x2="20" y1="19" y2="19" />
 					</svg>
 					<span>Projects</span>
+					<span class="title-count" aria-hidden="true">8</span>
 				</h2>
 				<div id="projects-list" class="projectList">
 					<a class="projectItem project-card" target="_blank" rel="noopener noreferrer" href="https://github.com/Tendo33/markio">
@@ -563,13 +581,14 @@
 				</div>
 			</section>
 
-			<section class="scroll-rise" aria-labelledby="plugins-title">
+			<section id="section-plugins" class="scroll-rise" aria-labelledby="plugins-title">
 				<h2 id="plugins-title" class="title">
-					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-						<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-							d="m8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14" />
+					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+						<path d="m8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14" />
 					</svg>
 					<span>Plugins</span>
+					<span class="title-count" aria-hidden="true">4</span>
 				</h2>
 				<div id="plugins-list" class="projectList">
 					<a class="projectItem project-card" target="_blank" rel="noopener noreferrer"
@@ -618,12 +637,11 @@
 				</div>
 			</section>
 
-			<section class="scroll-rise" aria-labelledby="skills-title">
+			<section id="section-skills" class="scroll-rise" aria-labelledby="skills-title">
 				<h2 id="skills-title" class="title">
-					<svg aria-hidden="true" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-						<path
-							d="M395.765333 586.570667h-171.733333c-22.421333 0-37.888-22.442667-29.909333-43.381334L364.768 95.274667A32 32 0 0 1 394.666667 74.666667h287.957333c22.72 0 38.208 23.018667 29.632 44.064l-99.36 243.882666h187.050667c27.509333 0 42.186667 32.426667 24.042666 53.098667l-458.602666 522.56c-22.293333 25.408-63.626667 3.392-54.976-29.28l85.354666-322.421333zM416.714667 138.666667L270.453333 522.581333h166.869334a32 32 0 0 1 30.933333 40.181334l-61.130667 230.954666 322.176-367.114666H565.312c-22.72 0-38.208-23.018667-29.632-44.064l99.36-243.882667H416.714667z">
-						</path>
+					<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+						<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
 					</svg>
 					<span>Skills</span>
 				</h2>

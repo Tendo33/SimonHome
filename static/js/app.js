@@ -486,19 +486,76 @@ function setupTheme(windowObj, document) {
   };
   (windowObj.requestIdleCallback ?? ((run) => windowObj.setTimeout(run, 1200)))(prime);
 
+  let irisToken = 0;
+  let activeTransition = null;
+  let activeIrisAnim = null;
+
   checkbox?.addEventListener("change", () => {
     const next = checkbox.checked ? "Light" : "Dark";
     primeSnake(next);
 
-    // Cross-fade the whole page in one pass so the photo, glass cards and text
-    // never change at different moments. Reduced motion gets the plain swap.
+    // Radial iris reveal emanating from the clicked theme switch. Reduced motion gets an instant swap.
     if (typeof document.startViewTransition === "function" && !prefersReducedMotion(windowObj)) {
+      const switchBox = checkbox.closest(".switch") || checkbox;
+      const rect = switchBox.getBoundingClientRect?.();
+      const canIris = Boolean(rect && typeof html.animate === "function");
+      const token = ++irisToken;
+
+      // Cancel any in-flight iris animation & skip prior transition cleanly before starting a new one.
+      activeIrisAnim?.cancel();
+      activeIrisAnim = null;
+      if (activeTransition) {
+        activeTransition.skipTransition?.();
+        activeTransition = null;
+      }
+
+      if (canIris) {
+        html.classList.add("theme-iris");
+      }
+
       const transition = document.startViewTransition(() => applyTheme(next));
-      // A fast second toggle skips the first transition; all three promises reject then,
-      // which is expected and must not surface as an unhandled rejection.
+      activeTransition = transition;
+
+      if (canIris) {
+        transition.ready
+          .then(() => {
+            if (token !== irisToken) {
+              return;
+            }
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const endRadius = Math.hypot(
+              Math.max(cx, windowObj.innerWidth - cx),
+              Math.max(cy, windowObj.innerHeight - cy)
+            );
+            activeIrisAnim = html.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${cx}px ${cy}px)`,
+                  `circle(${Math.ceil(endRadius)}px at ${cx}px ${cy}px)`
+                ]
+              },
+              {
+                duration: 420,
+                easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          })
+          .catch(() => {});
+      }
+
       transition.updateCallbackDone.catch(() => {});
       transition.ready.catch(() => {});
-      transition.finished.catch(() => {});
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (token === irisToken) {
+            activeIrisAnim = null;
+            activeTransition = null;
+            html.classList.remove("theme-iris");
+          }
+        });
       return;
     }
 
@@ -534,16 +591,23 @@ function setupMobileMenu(windowObj, document) {
     overlay.classList.add("active");
     document.body.style.overflow = "hidden";
     syncAccessibility();
+    sidebar.tabIndex = -1;
+    sidebar.focus?.({ preventScroll: true });
   }
 
   function closeMenu() {
+    const returnFocus = sidebar.contains(document.activeElement);
     menuBtn.classList.remove("active");
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.setAttribute("aria-label", "Open sidebar menu");
     sidebar.classList.remove("active");
     overlay.classList.remove("active");
     document.body.style.overflow = "";
+    sidebar.removeAttribute("tabindex");
     syncAccessibility();
+    if (returnFocus) {
+      menuBtn.focus?.();
+    }
   }
 
   menuBtn.addEventListener("click", () => {
@@ -653,54 +717,70 @@ function setupCardSpotlight(windowObj, document) {
   });
 }
 
-/* ===== Background parallax: the blurred backdrop drifts with the pointer ===== */
+/* ===== Background parallax: frame-rate-independent damped lerp (0% idle CPU) ===== */
 function setupParallax(windowObj, document) {
-  if (!hasFinePointer(windowObj) || prefersReducedMotion(windowObj)) {
-    // An inline translate from an earlier session would beat the stylesheet's `translate: none`.
-    const still = document.querySelector(".simon-filter");
-    if (still) {
-      still.style.translate = "";
-    }
+  const backdrop = document.querySelector(".simon-filter");
+  if (!backdrop) {
     return;
   }
 
-  // Write `translate` straight onto the layer: a custom property on <html>
-  // would restyle the whole document on every pointer move.
-  const backdrop = document.querySelector(".simon-filter");
+  if (!hasFinePointer(windowObj) || prefersReducedMotion(windowObj)) {
+    // An inline translate from an earlier session would beat the stylesheet's `translate: none`.
+    backdrop.style.translate = "";
+    return;
+  }
+
   let frame = 0;
-  let x = 0;
-  let y = 0;
+  let lastTime = 0;
+  let curX = 0;
+  let curY = 0;
+  let targetX = 0;
+  let targetY = 0;
+
+  const tick = (now) => {
+    const dt = lastTime ? Math.min((now - lastTime) / 16.667, 3) : 1;
+    lastTime = now;
+    // Exponential smoothing calibrated for 60Hz/120Hz ProMotion consistency
+    const factor = 1 - Math.pow(1 - 0.085, dt);
+    curX += (targetX - curX) * factor;
+    curY += (targetY - curY) * factor;
+
+    const remaining = Math.hypot(targetX - curX, targetY - curY);
+    if (remaining < 0.04) {
+      curX = targetX;
+      curY = targetY;
+      backdrop.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
+      frame = 0;
+      lastTime = 0;
+      return;
+    }
+
+    backdrop.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
+    frame = windowObj.requestAnimationFrame(tick);
+  };
+
+  const wake = () => {
+    if (!frame) {
+      lastTime = 0;
+      frame = windowObj.requestAnimationFrame(tick);
+    }
+  };
 
   windowObj.addEventListener(
     "pointermove",
     (event) => {
-      x = (event.clientX / windowObj.innerWidth - 0.5) * -24;
-      y = (event.clientY / windowObj.innerHeight - 0.5) * -16;
-
-      if (!frame) {
-        frame = windowObj.requestAnimationFrame(() => {
-          frame = 0;
-          if (backdrop) {
-            backdrop.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-          }
-        });
-      }
+      targetX = (event.clientX / windowObj.innerWidth - 0.5) * -22;
+      targetY = (event.clientY / windowObj.innerHeight - 0.5) * -14;
+      wake();
     },
     { passive: true }
   );
 
-  // Leaving the window lets the backdrop drift home instead of freezing off-centre.
-  // The pending frame is cancelled too, or it would write the edge position back after the reset.
+  // Leaving the window lets the backdrop glide home smoothly instead of freezing off-centre.
   const recentre = () => {
-    x = 0;
-    y = 0;
-    if (frame) {
-      windowObj.cancelAnimationFrame(frame);
-      frame = 0;
-    }
-    if (backdrop) {
-      backdrop.style.translate = "0px 0px";
-    }
+    targetX = 0;
+    targetY = 0;
+    wake();
   };
 
   document.documentElement.addEventListener("pointerleave", recentre);
@@ -910,10 +990,35 @@ function setupLauncher(windowObj, document) {
   let results = items;
   let activeIndex = 0;
 
-  function setActive(index) {
+  const highlight = document.createElement("li");
+  highlight.className = "launcher-highlight";
+  highlight.setAttribute("role", "presentation");
+  highlight.setAttribute("aria-hidden", "true");
+
+  function syncHighlight(active, animate = true) {
+    if (!active) {
+      list.classList.remove("has-highlight", "has-highlight-motion");
+      return;
+    }
+
+    if (!animate) {
+      list.classList.remove("has-highlight-motion");
+    }
+
+    list.style.setProperty("--hl-y", `${active.offsetTop}px`);
+    list.style.setProperty("--hl-h", `${active.offsetHeight}px`);
+    list.classList.add("has-highlight");
+
+    if (!animate) {
+      windowObj.requestAnimationFrame(() => list.classList.add("has-highlight-motion"));
+    }
+  }
+
+  function setActive(index, animate = true) {
     const options = list.querySelectorAll(".launcher-option");
     if (!options.length) {
       input.removeAttribute("aria-activedescendant");
+      syncHighlight(null, false);
       return;
     }
 
@@ -922,12 +1027,13 @@ function setupLauncher(windowObj, document) {
 
     const active = options[activeIndex];
     input.setAttribute("aria-activedescendant", active.id);
+    syncHighlight(active, animate);
     active.scrollIntoView?.({ block: "nearest" });
   }
 
   function render() {
     results = filterLauncherItems(items, input.value);
-    list.replaceChildren();
+    list.replaceChildren(highlight);
 
     if (!results.length) {
       const empty = document.createElement("li");
@@ -935,7 +1041,7 @@ function setupLauncher(windowObj, document) {
       empty.setAttribute("role", "presentation");
       empty.textContent = `没找到「${input.value.trim()}」，可能还在脑子里没做出来 🤔`;
       list.append(empty);
-      setActive(0);
+      setActive(0, false);
       return;
     }
 
@@ -978,7 +1084,7 @@ function setupLauncher(windowObj, document) {
       list.append(option);
     });
 
-    setActive(0);
+    setActive(0, false);
   }
 
   function openItem(item) {
@@ -1051,8 +1157,8 @@ function setupLauncher(windowObj, document) {
     }
 
     input.value = "";
-    render();
     dialog.showModal();
+    render();
     // Entrance runs only now, and is dropped once it ends, so a cancelled exit never restarts it.
     dialog.classList.add("is-entering");
     input.focus();
@@ -1133,6 +1239,129 @@ function setupLauncher(windowObj, document) {
   });
 }
 
+/* ===== Section quick-jump nav: Apple segmented gliding pill + smooth stuck bar ===== */
+function setupSectionNav(windowObj, document) {
+  const nav = document.querySelector(".section-nav");
+  const navLinks = Array.from(document.querySelectorAll(".section-nav-link[href^='#']"));
+  if (!nav || !navLinks.length) {
+    return;
+  }
+
+  const pill = nav.querySelector(".section-nav-pill");
+  const topButton = nav.querySelector(".section-nav-top");
+  const header = document.querySelector("#main-content > header");
+
+  const pairs = navLinks
+    .map((link) => ({
+      link,
+      section: document.querySelector(link.getAttribute("href"))
+    }))
+    .filter((pair) => pair.section);
+
+  if (!pairs.length) {
+    return;
+  }
+
+  let currentId = pairs[0].section.id;
+
+  const positionPill = (link, animate = true) => {
+    if (!pill || !link) {
+      return;
+    }
+
+    if (!animate) {
+      nav.classList.remove("has-pill-motion");
+    }
+
+    nav.style.setProperty("--pill-x", `${link.offsetLeft}px`);
+    nav.style.setProperty("--pill-w", `${link.offsetWidth}px`);
+    nav.classList.add("has-pill");
+
+    if (!animate) {
+      windowObj.requestAnimationFrame(() => nav.classList.add("has-pill-motion"));
+    }
+  };
+
+  const setActive = (targetId, { animate = true, scrollNav = false } = {}) => {
+    currentId = targetId;
+    let activeLink = null;
+
+    pairs.forEach(({ link, section }) => {
+      const active = section.id === targetId;
+      link.classList.toggle("is-active", active);
+      if (active) {
+        link.setAttribute("aria-current", "location");
+        activeLink = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+
+    if (activeLink) {
+      positionPill(activeLink, animate);
+      if (scrollNav && nav.scrollWidth > nav.clientWidth) {
+        activeLink.scrollIntoView?.({
+          inline: "nearest",
+          block: "nearest",
+          behavior: prefersReducedMotion(windowObj) ? "auto" : "smooth"
+        });
+      }
+    }
+  };
+
+  // Initial placement snaps immediately without growing from 0px, then re-snaps after fonts settle.
+  setActive(currentId, { animate: false });
+  document.fonts?.ready?.then(() => setActive(currentId, { animate: false }));
+  windowObj.addEventListener("resize", () => setActive(currentId, { animate: false }), { passive: true });
+
+  pairs.forEach(({ link, section }) => {
+    link.addEventListener("click", () => setActive(section.id, { animate: true, scrollNav: true }));
+  });
+
+  if (topButton) {
+    topButton.addEventListener("click", () => {
+      windowObj.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion(windowObj) ? "auto" : "smooth"
+      });
+      setActive(pairs[0].section.id, { animate: true, scrollNav: true });
+    });
+  }
+
+  if (!("IntersectionObserver" in windowObj)) {
+    return;
+  }
+
+  if (header) {
+    const stuckObserver = new windowObj.IntersectionObserver(
+      (entries) => {
+        const stuck = !entries[0].isIntersecting;
+        nav.classList.toggle("is-stuck", stuck);
+        if (topButton) {
+          topButton.setAttribute("aria-hidden", stuck ? "false" : "true");
+          topButton.tabIndex = stuck ? 0 : -1;
+        }
+      },
+      { threshold: 0 }
+    );
+    stuckObserver.observe(header);
+  }
+
+  const observer = new windowObj.IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length && visible[0].target.id !== currentId) {
+        setActive(visible[0].target.id, { animate: true, scrollNav: true });
+      }
+    },
+    { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
+  );
+
+  pairs.forEach(({ section }) => observer.observe(section));
+}
+
 export async function initHomePage({
   windowObj = window,
   documentObj = document,
@@ -1144,6 +1373,7 @@ export async function initHomePage({
   const loaded = setupLoadingState(windowObj, documentObj);
   setupSidebarStagger(documentObj);
   setupScrollReveal(windowObj, documentObj);
+  setupSectionNav(windowObj, documentObj);
   setupTypewriter(windowObj, documentObj, loaded);
 
   const popup = createPopupController({

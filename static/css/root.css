@@ -9,94 +9,130 @@
 */
 
 /* ===== Motion tokens =====
-   One vocabulary for every state change. Pick the curve by what the thing is doing
-   and the duration by how often the user triggers it: the more frequent, the faster.
+   Apple-calibrated physics: immediate impulse, long liquid deceleration, and
+   restraint on overshoot. Transform-only springs; opacity/color stay damped.
 */
 :root {
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); /* arriving, settling, hover: the entrance curve the project already used */
-  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* leaving: always one step faster than arriving */
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); /* in-place morphs: switch track, hamburger, theme cross-fade */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot, transform only: never colour, shadow or opacity */
-  --dur-instant: 90ms; /* press, tooltip leaving, selection */
-  --dur-fast: 160ms; /* hover colour, border, opacity, icon swap */
-  --dur-base: 240ms; /* lift, switch, toast, dialog in, theme cross-fade */
-  --dur-slow: 360ms; /* drawer, reveal, loader leaving */
-  --stagger: 30ms; /* per item in a cascade, capped at 8 steps */
-  --stagger-block: 60ms; /* between blocks: hero lines, sidebar blocks */
-  --hover-intent: 250ms; /* pointer must rest this long before a tooltip appears */
-  --dur-glide: 600ms; /* pointer-follow smoothing (backdrop parallax) */
-  --rise-distance: 12px; /* distance a revealed block travels (not --rise: that name is the hero stagger index) */
-  --lift: 3px; /* hover lift */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* Apple deceleration: arriving, settling, hover */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* decisive exit: always shorter than arrival */
+  --ease-in-out: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet / segmented-pill / switch morph */
+  --ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1); /* subtle micro-settle fallback, transform only */
+  --dur-instant: 80ms; /* tactile press, quick dismissal */
+  --dur-fast: 150ms; /* colour, border, opacity, icon swap, crisp exits */
+  --dur-base: 260ms; /* lift, switch morph, gliding pill, toast, dialog in */
+  --dur-slow: 420ms; /* drawer, reveal, theme iris, loader lift */
+  --dur-hero: 540ms; /* hero optical focus-in */
+  --stagger: 28ms; /* per-item cascade, capped */
+  --stagger-block: 55ms; /* between hero / sidebar blocks */
+  --hover-intent: 220ms; /* pointer rest before tooltip appears */
+  --rise-distance: 10px; /* restrained vertical glide */
+  --lift: 2.5px; /* subtle card elevation on hover */
+}
+
+/* Genuine underdamped spring (~4% micro-settle) where CSS linear() is supported */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+      1.017, 1.044 21.8%, 1.041 25.4%, 1.011 33.4%, 0.998 42.5%, 1.001 58%, 1
+    );
+  }
 }
 
 /* ===== Light Theme (default) ===== */
 :root {
+  color-scheme: light;
   --svg-color: #ffffff;
   --main-bg-color: url(../img/optimized/background-blur.webp?v=1.3.5);
-  --page-bg-color: #3d8fc4;
+  --page-bg-color: #2f6ca3;
   --main-text-color: #ffffff;
-  --gradient: linear-gradient(120deg, #bd34fe, #e0321b 30%, #41d1ff 60%);
+  --muted-text-color: rgba(240, 246, 255, 0.74);
+  --gradient: linear-gradient(120deg, #ffd166, #ff6b9d 36%, #7de2ff 74%);
   --purple-text-color: #5965ff;
-  --text-bg-color: #0d263a;
-  --text-glow-color: rgb(72 93 255 / 72%);
+  --text-bg-color: rgba(11, 30, 48, 0.86);
+  --text-glow-color: rgb(90 132 255 / 64%);
   --tooltip-bg-color: #0c2336;
   --tooltip-text-color: #f7fbff;
-  --item-bg-color: rgba(6, 18, 30, 0.42);
-  --item-hover-color: rgb(20 36 52 / 68%);
+  --item-bg-color: rgba(7, 21, 36, 0.58);
+  --item-bg-end-color: rgba(7, 21, 36, 0.5);
+  --item-hover-color: rgba(14, 33, 52, 0.76);
   --item-left-title-color: #ffffff;
-  --item-left-text-color: #f0f0f0;
-  --footer-text-color: #ffffff;
-  --left-tag-item: rgb(27 42 57 / 20%);
-  --panel-bg-color: rgba(248, 250, 252, 0.96);
-  --card-border-color: rgba(255, 255, 255, 0.15);
-  --shadow-strong: 0 24px 48px rgba(8, 15, 25, 0.22);
-  --back-filter-color: #0000004a;
-  --spot-1: rgb(255 255 255 / 75%);
-  --spot-2: rgb(255 255 255 / 16%);
-  --spot-fill: rgb(255 255 255 / 6%);
-  --glass-panel: rgb(8 22 36 / 74%);
+  --item-left-text-color: #e6effa;
+  --footer-text-color: rgba(255, 255, 255, 0.9);
+  --left-tag-item: rgba(10, 28, 46, 0.44);
+  --left-tag-hover: rgba(18, 44, 70, 0.68);
+  --panel-bg-color: rgba(248, 250, 252, 0.97);
+  --panel-text-color: #0f172a;
+  --card-border-color: rgba(255, 255, 255, 0.18);
+  --card-border-hover: rgba(255, 255, 255, 0.34);
+  --shadow-strong: 0 24px 48px rgba(6, 15, 28, 0.28);
+  --back-filter-top: rgba(6, 18, 34, 0.24);
+  --back-filter-color: rgba(6, 18, 34, 0.42);
+  --spot-1: rgb(255 255 255 / 78%);
+  --spot-2: rgb(255 255 255 / 18%);
+  --spot-fill: rgb(255 255 255 / 7%);
+  --glass-panel: rgb(8 22 36 / 82%);
   --fill: #ffffff;
   --loading-bg: radial-gradient(#e8f0fe, #d8eaff);
   --loading-dot: #472eff;
-  --overlay-bg: rgba(0, 0, 0, 0.5);
-  --mobile-menu-bg: rgba(20, 20, 20, 0.85);
+  --overlay-bg: rgba(4, 12, 22, 0.54);
+  --mobile-menu-bg: rgba(10, 24, 40, 0.92);
   --timeline-dot: #aaffcd;
-  --timeline-border: rgba(255, 255, 255, 0.25);
-  --focus-dot-border: rgba(255, 255, 255, 0.6);
+  --timeline-border: rgba(255, 255, 255, 0.28);
+  --focus-dot-border: rgba(255, 255, 255, 0.65);
+  --selection-bg: rgba(125, 226, 255, 0.28);
+  --icon-well-bg: rgba(255, 255, 255, 0.08);
+  --icon-well-mid: rgba(255, 255, 255, 0.22);
+  --icon-well-light: rgba(248, 251, 255, 0.92);
+  --jump-pill-active: rgba(255, 255, 255, 0.2);
+  --sticky-nav-bg: rgba(8, 22, 38, 0.94);
 }
 
 /* ===== Dark Theme ===== */
 html[data-theme="Dark"] {
+  color-scheme: dark;
   --svg-color: #ffffff;
   --main-bg-color: #0e1117;
   --page-bg-color: #0e1117;
-  --main-text-color: #e8e8e8;
-  --gradient: linear-gradient(120deg, rgb(133, 62, 255), #f76cc6 30%, rgb(255, 255, 255) 60%);
-  --purple-text-color: #747bff;
-  --text-bg-color: rgb(26, 4, 48);
-  --text-glow-color: rgb(116 123 255 / 76%);
+  --main-text-color: #eef2f7;
+  --muted-text-color: #93a1b5;
+  --gradient: linear-gradient(120deg, rgb(146, 86, 255), #f76cc6 34%, rgb(255, 255, 255) 68%);
+  --purple-text-color: #848bff;
+  --text-bg-color: rgba(34, 20, 66, 0.88);
+  --text-glow-color: rgb(124 132 255 / 72%);
   --tooltip-bg-color: rgb(238 243 248 / 96%);
   --tooltip-text-color: #111827;
-  --item-bg-color: rgba(22, 27, 34, 0.75);
-  --item-hover-color: rgba(35, 42, 52, 0.85);
-  --item-left-title-color: rgb(255, 255, 255);
-  --item-left-text-color: rgb(160, 160, 160);
-  --footer-text-color: #888888;
-  --left-tag-item: linear-gradient(135deg, #1f2327, #15171a);
-  --panel-bg-color: rgba(22, 24, 31, 0.98);
-  --card-border-color: rgba(255, 255, 255, 0.08);
-  --shadow-strong: 0 24px 48px rgba(0, 0, 0, 0.45);
+  --item-bg-color: rgba(22, 27, 36, 0.82);
+  --item-bg-end-color: rgba(18, 22, 30, 0.78);
+  --item-hover-color: rgba(32, 39, 51, 0.92);
+  --item-left-title-color: #ffffff;
+  --item-left-text-color: #a8b3c2;
+  --footer-text-color: #93a1b5;
+  --left-tag-item: rgba(30, 36, 46, 0.85);
+  --left-tag-hover: rgba(44, 52, 66, 0.95);
+  --panel-bg-color: rgba(22, 26, 35, 0.98);
+  --panel-text-color: #eef2f7;
+  --card-border-color: rgba(255, 255, 255, 0.09);
+  --card-border-hover: rgba(255, 255, 255, 0.22);
+  --shadow-strong: 0 24px 48px rgba(0, 0, 0, 0.5);
+  --back-filter-top: rgba(116, 123, 255, 0.08);
   --back-filter-color: transparent;
   --spot-1: rgb(255 255 255 / 55%);
-  --spot-2: rgb(255 255 255 / 10%);
+  --spot-2: rgb(255 255 255 / 11%);
   --spot-fill: rgb(255 255 255 / 4%);
-  --glass-panel: rgb(22 24 31 / 86%);
+  --glass-panel: rgb(18 22 30 / 90%);
   --fill: #ffffff;
   --loading-bg: radial-gradient(#111118, #0a0a0f);
   --loading-dot: #747bff;
-  --overlay-bg: rgba(0, 0, 0, 0.7);
-  --mobile-menu-bg: rgba(10, 10, 15, 0.95);
+  --overlay-bg: rgba(0, 0, 0, 0.72);
+  --mobile-menu-bg: rgba(12, 15, 22, 0.95);
   --timeline-dot: #aaffcd;
-  --timeline-border: rgba(255, 255, 255, 0.15);
-  --focus-dot-border: rgba(255, 255, 255, 0.4);
+  --timeline-border: rgba(255, 255, 255, 0.16);
+  --focus-dot-border: rgba(255, 255, 255, 0.42);
+  --selection-bg: rgba(132, 139, 255, 0.32);
+  --icon-well-bg: rgba(255, 255, 255, 0.06);
+  --icon-well-mid: rgba(255, 255, 255, 0.16);
+  --icon-well-light: rgba(241, 245, 249, 0.92);
+  --jump-pill-active: rgba(255, 255, 255, 0.14);
+  --sticky-nav-bg: rgba(14, 18, 26, 0.96);
 }

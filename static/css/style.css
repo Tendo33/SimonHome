@@ -20,11 +20,21 @@
 }
 
 /* ===== Reset & Base ===== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 74px;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   scrollbar-width: none; /* Firefox */
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--main-text-color);
 }
 
 a:hover,
@@ -73,13 +83,26 @@ body {
 }
 
 /* ===== Theme switch =====
-   setupTheme() wraps the swap in a view transition: the whole page cross-fades once,
-   so the blurred photo, glass cards and text never change at different moments.
-   (No colour transition on body: it would fight the new snapshot.) */
+   setupTheme() wraps the swap in a view transition and expands a radial iris from the
+   clicked switch center (html.theme-iris). Without WAAPI support it falls back to a calm cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--dur-base);
   animation-timing-function: var(--ease-in-out);
+  mix-blend-mode: normal;
+}
+
+html.theme-iris::view-transition-old(root),
+html.theme-iris::view-transition-new(root) {
+  animation: none;
+}
+
+html.theme-iris::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.theme-iris::view-transition-old(root) {
+  z-index: 1;
 }
 
 /* ===== Loading Screen ===== */
@@ -135,16 +158,16 @@ body {
 
 /* ===== Background Layer ===== */
 /* The blur is baked into the image (see scripts/optimize-images.mjs), so this
-   fixed layer never runs a backdrop-filter. JS drifts it with the pointer via `translate`. */
+   fixed layer never runs a backdrop-filter. JS drives a damped rAF lerp via `translate`
+   (no CSS transition, so continuous pointer movement never restarts a tween mid-frame). */
 .simon-filter {
   position: fixed;
   inset: -32px;
   background:
-    linear-gradient(var(--back-filter-color), var(--back-filter-color)),
+    linear-gradient(180deg, var(--back-filter-top), var(--back-filter-color)),
     var(--main-bg-color);
   background-size: cover;
   background-position: center;
-  transition: translate var(--dur-glide) var(--ease-out);
   will-change: translate;
   z-index: -1;
 }
@@ -153,7 +176,7 @@ body {
 .simon-main {
   width: 100%;
   margin: 0 auto;
-  max-width: 1150px;
+  max-width: 1180px;
   position: relative;
   display: flex;
   flex-direction: row;
@@ -162,11 +185,11 @@ body {
 /* ===== Left Sidebar ===== */
 .simon-left {
   overflow-y: auto;
-  width: 230px;
+  width: 256px;
   height: 100vh;
   height: 100dvh;
   display: flex;
-  padding: 0 15px 15px;
+  padding: 0 14px 16px;
   position: sticky;
   top: 0;
   left: 0;
@@ -180,26 +203,37 @@ body {
 
 .logo {
   flex-shrink: 0;
-  width: min(74%, 168px);
-  min-width: 132px;
+  width: min(68%, 158px);
+  min-width: 126px;
   height: auto;
   display: block;
   position: relative;
   margin-top: 18px;
   aspect-ratio: auto;
   object-fit: contain;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.22));
   transition:
     transform var(--dur-base) var(--ease-out),
     filter var(--dur-base) var(--ease-out);
 }
 
-/* Hover-only: a tap on a phone must not leave the avatar tilted or the tags lifted */
+html[data-theme="Dark"] .logo,
+html[data-theme="Dark"] .index-logo {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+/* Hover-only: silky spring tilt, fully interruptible without stepped keyframes */
 @media (hover: hover) {
   .logo:hover {
-    transform: scale(1.02) rotate(-2deg);
-    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.3));
-    animation: logoWiggle 0.7s ease;
+    transform: scale(1.035) rotate(-3deg);
+    transition:
+      transform var(--dur-slow) var(--ease-spring),
+      filter var(--dur-base) var(--ease-out);
+    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.3));
+  }
+
+  html[data-theme="Dark"] .logo:hover {
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.24)) drop-shadow(0 8px 22px rgba(0, 0, 0, 0.5));
   }
 }
 
@@ -207,27 +241,27 @@ body {
   flex-shrink: 0;
   width: 100%;
   border-radius: 16px;
-  margin-top: 15px;
-  padding: 20px;
-  background: linear-gradient(135deg, var(--item-bg-color) 0%, rgba(6, 18, 30, 0.32) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 14px;
+  padding: 16px;
+  background: linear-gradient(145deg, var(--item-bg-color) 0%, var(--item-bg-end-color) 100%);
+  border: 1px solid var(--card-border-color);
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 6px 18px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .left-des {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 8px;
 }
 
 .left-des-item {
   display: flex;
   align-items: center;
   line-height: 20px;
-  font-size: 15px;
-  margin-bottom: 5px;
+  font-size: 14.5px;
   overflow: hidden;
 }
 
@@ -245,7 +279,8 @@ body {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  padding: 14px;
+  gap: 6px;
+  padding: 13px;
 }
 
 .left-tag-item {
@@ -253,13 +288,12 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 28px;
-  margin: 0px 5px 5px 0;
-  padding: 5px 10px;
+  padding: 4px 10px;
   line-height: 1.35;
-  font-size: 13px;
-  border-radius: 10px;
+  font-size: 12.5px;
+  border-radius: 9px;
   background: var(--left-tag-item);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
@@ -269,18 +303,19 @@ body {
 }
 
 .left-tag-item:hover {
+  background: var(--left-tag-hover);
   transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 24%);
 }
 
 /* ===== Timeline ===== */
 /* Fills the rest of the sidebar, so the sidebar itself never needs to scroll */
 .left-time {
   flex: 1 1 0;
-  min-height: 170px;
+  min-height: 190px;
   display: flex;
   flex-direction: column;
-  padding: 6px 20px;
+  padding: 8px 16px;
 }
 
 #line {
@@ -288,21 +323,30 @@ body {
   min-height: 0;
   width: 100%;
   font-size: 13px;
+  line-height: 1.45;
   padding: 0 0 22px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* fade the edges so it reads as scrollable */
-  -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent);
-  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 24px), transparent);
 }
 
 #line li {
   list-style: none;
   position: relative;
-  padding: 15px 0px 0px 15px;
+  padding: 13px 0px 2px 15px;
   border-left: 2px solid var(--timeline-border, #d5d5d5);
   border-radius: 0;
   color: var(--main-text-color);
+}
+
+#line li time {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted-text-color);
+  font-variant-numeric: tabular-nums;
 }
 
 .focus {
@@ -313,7 +357,7 @@ body {
   border: 2px solid var(--focus-dot-border, #fff);
   position: absolute;
   left: -5px;
-  top: 50%;
+  top: 18px;
 }
 
 #line li:first-child .focus:first-child {
@@ -350,22 +394,22 @@ body {
 
 /* ===== Right Content ===== */
 .simon-right {
-  width: calc(100% - 230px);
+  width: calc(100% - 256px);
   display: flex;
-  padding: 20px;
+  padding: 20px 24px 56px;
   position: relative;
-  padding-bottom: 50px;
   flex-direction: column;
 }
 
 .welcome {
-  font-size: 65px;
+  font-size: clamp(2.5rem, 1.8rem + 2.3vw, 4rem);
+  line-height: 1.15;
   font-weight: 700;
-  margin: 20px 0;
+  margin: 14px 0 14px;
   text-shadow:
-    0 2px 20px rgba(0, 0, 0, 0.2),
-    0 4px 40px rgba(0, 0, 0, 0.15),
-    0 0 80px rgba(66, 133, 244, 0.1);
+    0 2px 20px rgba(0, 0, 0, 0.24),
+    0 4px 40px rgba(0, 0, 0, 0.16),
+    0 0 80px rgba(66, 133, 244, 0.12);
   letter-spacing: -0.02em;
 }
 
@@ -381,8 +425,10 @@ body {
 }
 
 .description {
-  font-size: 20px;
-  margin-top: 7px;
+  font-size: 19px;
+  line-height: 1.55;
+  margin-top: 6px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.24);
 }
 
 /* ===== Text Effects ===== */
@@ -437,28 +483,35 @@ body {
 }
 
 .textBackground {
+  display: inline-block;
   font-weight: 700;
   background: var(--text-bg-color);
-  border-radius: 5px;
-  font-size: 17px;
-  margin: 0 3px;
-  padding: 2px 4px;
+  border-radius: 6px;
+  font-size: 16.5px;
+  line-height: 1.35;
+  margin: 0 1px;
+  padding: 1px 6px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
+  text-shadow: none;
+}
+
+header .description:nth-of-type(2) .textBackground {
+  margin-right: 0;
 }
 
 /* ===== Icon Bar ===== */
 .iconContainer {
   width: max-content;
   max-width: 100%;
-  min-height: 68px;
+  min-height: 48px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   overflow-x: visible;
   overflow-y: visible;
-  margin-top: 20px;
-  padding-bottom: 34px;
+  margin-top: 18px;
+  padding-bottom: 14px;
 }
 
 .iconContainer::-webkit-scrollbar {
@@ -466,13 +519,13 @@ body {
 }
 
 .iconItem {
-  width: 49px;
-  height: 43px;
+  width: 46px;
+  height: 42px;
   box-sizing: border-box;
   border-radius: 10px;
   display: flex;
   background-color: var(--item-bg-color);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border-color);
   align-items: center;
   justify-content: center;
   transition:
@@ -487,27 +540,27 @@ body {
   color: inherit;
   position: relative;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 2px 8px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .iconItem i,
 .iconItem svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   fill: var(--fill);
-  font-size: 22px;
-  margin-right: 3px;
+  font-size: 21px;
+  margin-right: 0;
 }
 
 .switch {
-  width: 55px;
-  height: 43px;
+  width: 54px;
+  height: 42px;
   box-sizing: border-box;
   border-radius: 10px;
   display: flex;
   background-color: var(--item-bg-color);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border-color);
   align-items: center;
   justify-content: center;
   transition:
@@ -517,8 +570,8 @@ body {
     transform var(--dur-base) var(--ease-spring);
   flex-shrink: 0;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 2px 8px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .iconTip {
@@ -659,51 +712,226 @@ body {
 
 /* ===== Snake Animation ===== */
 .tanChiShe {
-  width: 85%;
+  width: 88%;
+  margin-top: 8px;
 }
 
 .tanChiShe img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  display: block;
+}
+
+/* ===== Quick Section Navigation (Apple segmented control + sticky capsule) ===== */
+.section-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--item-bg-color);
+  border: 1px solid var(--card-border-color);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.section-nav.is-stuck {
+  background: var(--sticky-nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: var(--card-border-hover);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Physical sliding indicator pill driven by setupSectionNav() */
+.section-nav-pill {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  height: calc(100% - 10px);
+  width: var(--pill-w, 0px);
+  transform: translate3d(var(--pill-x, 0px), 0, 0);
+  border-radius: 9px;
+  background: var(--jump-pill-active);
+  border: 1px solid var(--card-border-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--dur-base) var(--ease-in-out),
+    width var(--dur-base) var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.section-nav.has-pill .section-nav-pill {
+  opacity: 1;
+}
+
+/* First placement & resize snap straight into place instead of growing from 0 */
+.section-nav:not(.has-pill-motion) .section-nav-pill {
+  transition: none;
+}
+
+.section-nav-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted-text-color);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.section-nav-link:hover,
+.section-nav-link.is-active {
+  color: var(--main-text-color);
+}
+
+/* Fallback active highlight when JS sliding pill is unavailable */
+.section-nav:not(.has-pill) .section-nav-link.is-active,
+.section-nav-link:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.section-nav-link:active {
+  transform: scale(0.96);
+}
+
+/* Back-to-top smoothly expands in place when the bar sticks */
+.section-nav-top {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 28px;
+  margin-left: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+  border: 0 solid var(--card-border-color);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--main-text-color);
+  cursor: pointer;
+  transition:
+    width var(--dur-base) var(--ease-in-out),
+    margin-left var(--dur-base) var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-in-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.section-nav.is-stuck .section-nav-top {
+  width: 28px;
+  margin-left: 2px;
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  border-width: 1px;
+}
+
+.section-nav-top svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .section-nav-top:hover {
+    background: var(--jump-pill-active);
+    border-color: var(--card-border-hover);
+    transform: translateY(-1px);
+  }
+
+  .section-nav-top:active {
+    transform: scale(0.94);
+    transition-duration: var(--dur-instant);
+  }
 }
 
 /* ===== Section Titles ===== */
 .title {
   display: flex;
   align-items: center;
-  font-size: 26px;
+  gap: 9px;
+  font-size: 23px;
   font-weight: 700;
-  margin: 20px 0;
+  margin: 34px 0 14px;
   /* A heading is not a control: only its glow answers the pointer, nothing moves */
   transition: text-shadow var(--dur-base) var(--ease-out);
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.35),
-    0 4px 12px rgba(0, 0, 0, 0.28),
-    0 0 30px rgba(66, 133, 244, 0.15);
-  letter-spacing: -0.01em;
+    0 4px 12px rgba(0, 0, 0, 0.24),
+    0 0 28px rgba(66, 133, 244, 0.14);
+  letter-spacing: -0.015em;
+}
+
+#section-sites .title {
+  margin-top: 22px;
 }
 
 .title i,
 .title svg {
-  margin-right: 8px;
-  height: 26px;
-  width: 26px;
-  fill: var(--fill);
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+  height: 22px;
+  width: 22px;
+  flex-shrink: 0;
+  color: var(--fill);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.title-count {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--item-bg-color);
+  border: 1px solid var(--card-border-color);
+  color: var(--muted-text-color);
+  text-shadow: none;
 }
 
 .title:hover {
   text-shadow:
     0 3px 6px rgba(0, 0, 0, 0.4),
-    0 6px 18px rgba(0, 0, 0, 0.32),
-    0 0 40px rgba(66, 133, 244, 0.2);
+    0 6px 18px rgba(0, 0, 0, 0.3),
+    0 0 36px rgba(66, 133, 244, 0.2);
 }
 
 /* ===== Project Cards ===== */
 .projectList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 14px;
 }
 
@@ -712,20 +940,23 @@ body {
    every pointer frame (visible flicker on Chromium). */
 .projectItem {
   display: flex;
+  align-items: center;
+  gap: 12px;
   background-color: var(--item-bg-color);
   border: 1px solid var(--card-border-color);
   border-radius: 12px;
-  padding: 16px;
-  height: 115px;
+  padding: 16px 18px;
+  min-height: 106px;
+  height: 100%;
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-spring);
   box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 4px 16px rgba(0, 0, 0, 0.14),
     0 1px 3px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   position: relative;
 }
 
@@ -734,65 +965,85 @@ body {
   .projectItem:hover {
     background-color: var(--item-hover-color);
     box-shadow:
-      0 16px 48px rgba(0, 0, 0, 0.24),
-      0 8px 16px rgba(0, 0, 0, 0.12),
-      0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 16px 40px rgba(0, 0, 0, 0.26),
+      0 6px 14px rgba(0, 0, 0, 0.14),
+      0 0 0 1px rgba(255, 255, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--card-border-hover);
     transform: translateY(calc(var(--lift) * -1));
   }
 
   .projectItem:hover .projectItemRight img {
-    transform: translateY(-3px) rotate(5deg) scale(1.08);
+    transform: translateY(-2px) scale(1.06);
   }
 }
 
-/* Pressing answers at once; letting go springs back on the slower base transition.
-   On a hover device the press keeps the same translateY()+scale() list, so the card
-   presses down without first dropping the lift. */
+/* Pressing answers immediately with Apple HIG subtlety (0.984); release glides back */
 .projectItem.pressed {
-  transform: scale(0.97);
+  transform: scale(0.984);
   background-color: var(--item-hover-color);
   transition-duration: var(--dur-instant);
 }
 
 @media (hover: hover) {
   .projectItem:hover.pressed {
-    transform: translateY(calc(var(--lift) * -1)) scale(0.97);
+    transform: translateY(calc(var(--lift) * -1)) scale(0.984);
   }
 }
 
 .projectItemLeft p {
   font-size: 13px;
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--item-left-text-color);
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
 
 .projectItemLeft h3 {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
+  line-height: 1.3;
   margin: 0px;
   transition:
     transform var(--dur-base) var(--ease-out),
     color var(--dur-base) var(--ease-out);
   color: var(--item-left-title-color);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .projectItemLeft {
-  height: 100%;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 @media (hover: hover) {
-  .projectItem:hover .projectItemLeft h3 {
-    transform: translateX(3px);
+  .projectItemLeft h3::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 0.78em;
+    font-weight: 500;
+    color: var(--muted-text-color);
+    opacity: 0;
+    transform: translate(-3px, 2px);
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .projectItem:hover .projectItemLeft h3,
+  .projectItem:focus-visible .projectItemLeft h3 {
+    transform: translateX(2px);
     color: #ffffff;
+  }
+
+  .projectItem:hover .projectItemLeft h3::after,
+  .projectItem:focus-visible .projectItemLeft h3::after {
+    opacity: 0.9;
+    transform: translate(0, -1px);
   }
 }
 
@@ -801,25 +1052,48 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 60px;
-  height: 100%;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--icon-well-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 
+.projectItemRight.icon-mid {
+  background: var(--icon-well-mid);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.projectItemRight.icon-light {
+  background: var(--icon-well-light);
+  border-color: rgba(255, 255, 255, 0.45);
+  padding: 4px;
+}
+
 .projectItemRight img {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.16));
 }
 
 /* ===== Skills ===== */
 .skill {
-  padding: 25px;
+  padding: 20px;
   width: 100%;
+  min-height: 92px;
+  border-radius: 12px;
+  background: var(--item-bg-color);
+  border: 1px solid var(--card-border-color);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
 }
 
 .skill picture {
@@ -831,6 +1105,7 @@ body {
   width: 820px;
   max-width: 100%;
   height: auto;
+  display: block;
 }
 
 .listStatus {
@@ -844,10 +1119,11 @@ body {
 
 /* ===== Footer ===== */
 footer {
-  padding: 10px;
+  padding: 14px 20px;
   text-align: center;
   width: 100%;
   background: var(--item-bg-color);
+  border-top: 1px solid var(--card-border-color);
   color: var(--footer-text-color);
   font-size: 13px;
 }
@@ -957,7 +1233,7 @@ footer {
     position: fixed;
     top: 0;
     left: 0;
-    width: 260px;
+    width: min(272px, 84vw);
     height: 100vh;
     height: 100dvh;
     z-index: 10000;
@@ -965,8 +1241,11 @@ footer {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transform: translateX(-100%);
-    /* closing is quicker than opening */
-    transition: transform var(--dur-base) var(--ease-in);
+    visibility: hidden;
+    /* closing is quicker than opening; visibility waits for slide-out */
+    transition:
+      transform var(--dur-base) var(--ease-in),
+      visibility 0s linear var(--dur-base);
     padding-top: 60px;
     padding-bottom: 20px;
     display: flex;
@@ -974,13 +1253,15 @@ footer {
 
   .simon-left.active {
     transform: translateX(0);
-    transition-duration: var(--dur-slow);
-    transition-timing-function: var(--ease-out);
+    visibility: visible;
+    transition:
+      transform var(--dur-slow) var(--ease-out),
+      visibility 0s;
   }
 
   .projectList {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
   }
 
   .site-card,
@@ -991,6 +1272,7 @@ footer {
 
   .simon-right {
     width: 100%;
+    padding: 16px 16px 48px;
   }
 
   .tanChiShe {
@@ -998,26 +1280,57 @@ footer {
   }
 
   .description {
-    font-size: 4vw;
+    font-size: clamp(0.95rem, 0.85rem + 0.6vw, 1.15rem);
   }
 
   .index-logo {
-    width: clamp(102px, 28vw, 132px);
+    width: clamp(98px, 28vw, 128px);
     margin-top: 4px;
   }
 
   .welcome {
-    font-size: 10vw;
-    margin: 2vw 0;
+    font-size: clamp(1.9rem, 1.25rem + 3.4vw, 2.75rem);
+    margin: 10px 0 8px;
   }
 
   .iconContainer {
-    margin-top: 4vw;
-    padding-bottom: 30px;
+    margin-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  .section-nav {
+    top: 15px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    gap: 2px;
+    padding: 4px;
+    margin-top: 14px;
+    max-width: calc(100% - 50px);
+    scrollbar-width: none;
+  }
+
+  .section-nav-pill {
+    top: 4px;
+    height: calc(100% - 8px);
+  }
+
+  .section-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-nav-link,
+  .section-nav-top {
+    flex-shrink: 0;
+  }
+
+  .section-nav-link {
+    padding: 5px 10px;
+    font-size: 12.5px;
   }
 
   .projectItem {
-    padding: 12px 14px;
+    padding: 13px 14px;
     align-items: center;
   }
 
@@ -1035,20 +1348,25 @@ footer {
   }
 
   .projectItemLeft h3 {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .projectItemRight {
-    width: 52px;
+    width: 48px;
+    height: 48px;
   }
 
   .projectItemRight img {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .skill {
+    padding: 14px;
   }
 
   .skill img {
-    width: 300px;
+    width: 320px;
     max-width: 100%;
     height: auto;
   }
@@ -1137,12 +1455,16 @@ footer {
   max-width: 220px;
   background: var(--panel-bg-color);
   border: 1px solid var(--card-border-color);
-  border-radius: 15px;
+  border-radius: 16px;
   display: block;
-  transition: transform var(--dur-fast) var(--ease-in);
+  /* Quick Look physics: optical focus-in from the trigger button, decisive shrink-back on close */
+  transition:
+    transform var(--dur-fast) var(--ease-in),
+    filter var(--dur-fast) var(--ease-in);
   overflow: hidden;
   /* transform-origin is set from the pressed icon in app.js */
-  transform: scale(0.6);
+  transform: scale(0.86);
+  filter: blur(3px);
   box-shadow: var(--shadow-strong);
   position: relative;
   padding-top: 38px;
@@ -1173,8 +1495,10 @@ footer {
 
 .tc-main.active {
   transform: scale(1);
-  transition-duration: var(--dur-base);
-  transition-timing-function: var(--ease-out);
+  filter: blur(0);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    filter var(--dur-base) var(--ease-out);
 }
 
 .tc-close {
@@ -1185,11 +1509,27 @@ footer {
   height: 28px;
   border: 0;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.12);
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.12);
+  color: var(--panel-text-color);
   cursor: pointer;
   font-size: 18px;
   line-height: 1;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.tc-close:hover {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="Dark"] .tc-close {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="Dark"] .tc-close:hover {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* ===== Theme Switch ===== */
@@ -1269,15 +1609,17 @@ footer {
 
 .onoffswitch-switch {
   display: block;
-  height: 70%;
-  aspect-ratio: 1/1;
+  width: 14px;
+  height: 14px;
   background: #ffffff;
   position: absolute;
-  top: 12.5%;
-  bottom: 12.5%;
+  top: 3px;
   right: 5px;
   border-radius: 20px;
-  transition: transform var(--dur-base) var(--ease-in-out);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition:
+    transform var(--dur-base) var(--ease-in-out),
+    width var(--dur-fast) var(--ease-in-out);
 }
 
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
@@ -1287,6 +1629,15 @@ footer {
 /* knob travel: 38px track - 14px knob - 2 x 5px inset = 14px */
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
   transform: translateX(-14px);
+}
+
+/* iOS Control Center tactile squish while holding the switch */
+.onoffswitch-label:active .onoffswitch-switch {
+  width: 18px;
+}
+
+.onoffswitch-checkbox:checked + .onoffswitch-label:active .onoffswitch-switch {
+  transform: translateX(-10px);
 }
 
 /* ===== Highlights ===== */
@@ -1343,10 +1694,10 @@ footer {
   opacity: 1;
 }
 
-/* -- Entrance: hero lines rise in, sections rise in on scroll -- */
+/* -- Entrance: Apple optical focus-in on hero, restrained glide on scroll -- */
 .js .hero-rise {
-  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
-  animation-delay: calc(var(--rise, 0) * var(--stagger-block) + 120ms);
+  animation: heroFocusIn var(--dur-hero) var(--ease-out) backwards;
+  animation-delay: calc(var(--rise, 0) * var(--stagger-block) + 90ms);
 }
 
 header .description:nth-of-type(1) {
@@ -1365,8 +1716,11 @@ header .tanChiShe {
   --rise: 4;
 }
 
-/* Sections no longer fade as one block (that multiplied with the cards' own fade and took ~1s).
-   Each title and card waits at its first frame until its section is reached, then rises once. */
+.simon-right > .section-nav {
+  --rise: 5;
+}
+
+/* Each title and card waits at its first frame until its section is reached, then glides once. */
 .reveal-ready .scroll-rise:not(.is-visible) :is(.title, .projectItem, .skill) {
   opacity: 0;
 }
@@ -1376,16 +1730,24 @@ header .tanChiShe {
   animation: riseIn var(--dur-slow) var(--ease-out) backwards;
 }
 
-/* cards follow in a short cascade; "backwards" so hover transforms still apply afterwards */
+/* short cascade capped at 6 steps (~168ms total) so fast scrolling never feels sluggish */
 .reveal-ready .scroll-rise.is-visible .projectItem {
   animation: riseIn var(--dur-slow) var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 7) * var(--stagger) + 60ms);
+  animation-delay: calc(min(var(--i, 0), 5) * var(--stagger) + 45ms);
+}
+
+@keyframes heroFocusIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-distance)) scale(0.988);
+    filter: blur(4px);
+  }
 }
 
 @keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(var(--rise-distance));
+    transform: translateY(var(--rise-distance)) scale(0.988);
   }
 }
 
@@ -1460,34 +1822,27 @@ header .tanChiShe {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
   }
 
-  /* keep sideIn in the list so it isn't restarted when the hover ends */
+  /* keep hover tilt pure-transition without restarting sideIn */
   .js .simon-left > .logo:hover {
-    animation:
-      sideIn var(--dur-slow) var(--ease-out) backwards,
-      logoWiggle 0.7s ease;
-    animation-delay: calc(var(--s, 0) * var(--stagger-block) + 60ms), 0s;
+    transform: scale(1.035) rotate(-3deg);
   }
 }
 
-@keyframes logoWiggle {
-  25% {
-    transform: rotate(-5deg) scale(1.03);
-  }
-  55% {
-    transform: rotate(4deg) scale(1.03);
-  }
-  80% {
-    transform: rotate(-1.5deg);
-  }
-}
-
-#line li > div:not(.focus) {
-  transition: transform var(--dur-base) var(--ease-out);
+#line li > div:not(.focus),
+#line li time {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
-  #line li:hover > div:not(.focus) {
+  #line li:hover > div:not(.focus),
+  #line li:hover time {
     transform: translateX(3px);
+  }
+
+  #line li:hover time {
+    color: var(--main-text-color);
   }
 }
 
@@ -1607,14 +1962,16 @@ header .tanChiShe {
 @keyframes launcherIn {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-6px) scale(0.975);
+    filter: blur(4px);
   }
 }
 
 @keyframes launcherOut {
   to {
     opacity: 0;
-    transform: translateY(-4px) scale(0.99);
+    transform: translateY(-4px) scale(0.985);
+    filter: blur(2px);
   }
 }
 
@@ -1684,6 +2041,7 @@ header .tanChiShe {
 }
 
 .launcher-results {
+  position: relative;
   list-style: none;
   overflow-y: auto;
   padding: 6px 8px 8px;
@@ -1691,7 +2049,48 @@ header .tanChiShe {
   scrollbar-width: thin;
 }
 
+/* macOS Spotlight gliding selection bar */
+.launcher-highlight {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: var(--hl-h, 0px);
+  transform: translate3d(0, var(--hl-y, 0px), 0);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 11%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 190ms var(--ease-in-out),
+    height 190ms var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.launcher-highlight::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--gradient);
+}
+
+.launcher-results.has-highlight .launcher-highlight {
+  opacity: 1;
+}
+
+.launcher-results:not(.has-highlight-motion) .launcher-highlight {
+  transition: none;
+}
+
 .launcher-group {
+  position: relative;
+  z-index: 1;
   padding: 10px 10px 4px;
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -1702,6 +2101,7 @@ header .tanChiShe {
 
 .launcher-option {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1745,11 +2145,11 @@ header .tanChiShe {
   white-space: nowrap;
 }
 
-.launcher-option[aria-selected="true"] {
+.launcher-results:not(.has-highlight) .launcher-option[aria-selected="true"] {
   background: rgb(255 255 255 / 10%);
 }
 
-.launcher-option[aria-selected="true"]::before {
+.launcher-results:not(.has-highlight) .launcher-option[aria-selected="true"]::before {
   content: "";
   position: absolute;
   left: 0;
@@ -1887,13 +2287,20 @@ header .tanChiShe {
   .projectItem:hover,
   .projectItem.pressed,
   .left-tag-item:hover,
+  .section-nav-link:hover,
+  .section-nav-top:hover,
   .iconItem:hover,
   .iconItem:active,
   .switch:hover,
   .logo:hover,
   .projectItem:hover .projectItemRight img,
   .projectItem:hover .projectItemLeft h3,
+  .projectItem:focus-visible .projectItemLeft h3,
+  .projectItemLeft h3::after,
+  .projectItem:hover .projectItemLeft h3::after,
+  .projectItem:focus-visible .projectItemLeft h3::after,
   #line li:hover > div:not(.focus),
+  #line li:hover time,
   .iconItem:focus-visible {
     transform: none !important;
   }
@@ -1930,6 +2337,24 @@ header .tanChiShe {
   .tc-main,
   .tc-main.active {
     transform: none;
+    filter: none;
+  }
+
+  .section-nav-pill,
+  .launcher-highlight {
+    transition: opacity var(--dur-instant) !important;
+  }
+
+  .section-nav-top {
+    transform: none;
+  }
+
+  .onoffswitch-label:active .onoffswitch-switch {
+    width: 14px;
+  }
+
+  .onoffswitch-checkbox:checked + .onoffswitch-label:active .onoffswitch-switch {
+    transform: translateX(-14px);
   }
 
   /* The drawer, hamburger, switch and copy icon change in place instead of sliding, morphing
