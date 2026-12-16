@@ -402,70 +402,206 @@ function saveTheme(windowObj, theme) {
   }
 }
 
-function setupTheme(windowObj, document) {
-  const html = document.documentElement;
-  const tanChiShe = document.getElementById("tanChiShe");
-  const checkbox = document.getElementById("myonoffswitch");
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
+/* ===== Motion tokens, read from root.css so JS animations keep the same beat as CSS ===== */
+function readToken(document, name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return raw || fallback;
+}
 
-  // Both snake variants are preloaded, keyed by URL, so a theme switch can set src inside the
-  // same view-transition callback and the contribution grid cross-fades with the rest of the page.
-  const snakeCache = new Map();
+function readDurationMs(document, name, fallback) {
+  const raw = readToken(document, name, "");
+  const value = parseFloat(raw);
+  if (!Number.isFinite(value)) {
+    return fallback;
+  }
+  return raw.endsWith("ms") ? value : value * 1000;
+}
 
-  function snakeSrcFor(theme) {
-    return (
-      "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake" +
-      (theme === "Dark" ? "-dark" : "") +
-      ".svg"
-    );
+/* ===== Contribution snake =====
+   The SVG from platane/snk is a 76s CSS animation over ~390 cells. As an <img> it ran forever and
+   re-laid out every frame even when nobody looked. It is now inlined into a shadow root (so its
+   :root variables and class names stay scoped) and rests on its first frame; it plays while a
+   pointer is over the bay or after the play button is pressed, and never while off-screen. */
+const SNAKE_LOCAL = "./static/img/snake/github-snake";
+const SNAKE_REMOTE = "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake";
+const SNAKE_TAGS = new Set(["svg", "desc", "title", "style", "g", "rect", "path", "circle"]);
+
+export function prepareSnakeSvg(text) {
+  if (typeof text !== "string" || !/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(text)) {
+    return null;
   }
 
-  function primeSnake(theme) {
-    const src = snakeSrcFor(theme);
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const svg = doc.documentElement;
+  if (!svg || svg.localName !== "svg" || doc.getElementsByTagName("parsererror").length) {
+    return null;
+  }
 
-    if (!tanChiShe || snakeCache.has(src)) {
+  const stripAttributes = (el) => {
+    Array.from(el.attributes).forEach((attr) => {
+      if (/^on|href$/i.test(attr.name)) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  };
+
+  // The progress bar is a row of rects well below the grid: drop it by position, not by the
+  // generator's one-letter class names, and crop the view box to just above it.
+  let cropBottom = Infinity;
+  Array.from(svg.querySelectorAll("*")).forEach((el) => {
+    if (!SNAKE_TAGS.has(el.localName)) {
+      el.remove();
       return;
     }
+    const y = Number(el.getAttribute("y"));
+    if (el.localName === "rect" && y >= 140) {
+      cropBottom = Math.min(cropBottom, y - 8);
+      el.remove();
+      return;
+    }
+    stripAttributes(el);
+  });
+  stripAttributes(svg);
 
-    const probe = new Image();
-    // Match the <img crossorigin="anonymous">, or the browser will fetch it again instead of reusing the cache.
-    probe.crossOrigin = "anonymous";
-    probe.onload = () => snakeCache.set(src, probe);
-    probe.onerror = () => snakeCache.set(src, null);
-    probe.src = src;
+  // The light and dark builds differ only in their :root palette, so the palette is dropped and
+  // style.css supplies it on the host per theme: a theme switch never touches the SVG.
+  svg.querySelectorAll("style").forEach((style) => {
+    style.textContent = style.textContent.replace(/:root\s*\{[^}]*\}/g, "").replace(/:root\b/g, ":host");
+  });
+
+  const box = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  if (box.length === 4 && box.every(Number.isFinite) && Number.isFinite(cropBottom)) {
+    box[3] = Math.min(box[3], cropBottom - box[1]);
+    svg.setAttribute("viewBox", box.join(" "));
   }
+
+  svg.removeAttribute("width");
+  svg.removeAttribute("height");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  return new XMLSerializer().serializeToString(svg);
+}
+
+function setupSnake(windowObj, document) {
+  const figure = document.querySelector(".tanChiShe");
+  const canvas = document.getElementById("tanChiShe");
+
+  if (!figure || !canvas || typeof canvas.attachShadow !== "function" || typeof windowObj.fetch !== "function") {
+    if (figure) {
+      figure.hidden = true;
+    }
+    return;
+  }
+
+  const shadow = canvas.attachShadow({ mode: "open" });
+  const button = figure.querySelector(".tanChiShe-play");
+  const idle = windowObj.requestIdleCallback ?? ((run) => windowObj.setTimeout(run, 1200));
+  const frame =
+    "<style>:host{display:block}svg{display:block;width:100%;height:100%}" +
+    ":host(:not(.is-playing)) *{animation-play-state:paused!important}</style>";
+  let current = null;
+  let pending = null;
+  let pinned = false;
+  let hovering = false;
+  let inView = true;
+  let playing = false;
+
+  function sync() {
+    // The pinned intent survives scrolling away; the snake simply waits until it is back in view.
+    playing = (pinned || (hovering && !prefersReducedMotion(windowObj))) && inView && !document.hidden;
+    canvas.classList.toggle("is-playing", playing);
+    figure.classList.toggle("is-playing", playing);
+    button?.setAttribute("aria-label", playing ? "暂停贪吃蛇" : "播放贪吃蛇");
+    // A fresher grid that arrived mid-run waits for the run to stop instead of restarting it.
+    if (!playing && pending) {
+      const next = pending;
+      pending = null;
+      render(next);
+    }
+  }
+
+  const fetchSvg = (url) =>
+    windowObj
+      .fetch(url)
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(String(res.status)))))
+      .then(prepareSnakeSvg);
+
+  function render(svg) {
+    if (!svg || svg === current) {
+      return;
+    }
+    if (playing && current) {
+      pending = svg;
+      return;
+    }
+    current = svg;
+    shadow.innerHTML = frame + svg;
+    figure.hidden = false;
+  }
+
+  // The same-origin snapshot paints at once; GitHub's daily build replaces it in idle time, and
+  // only when it actually changed (re-parsing ~700 animated nodes is the expensive part).
+  fetchSvg(`${SNAKE_LOCAL}.svg`)
+    .catch(() => null)
+    .then(render)
+    .then(() =>
+      idle(() =>
+        fetchSvg(`${SNAKE_REMOTE}.svg`)
+          .then((svg) => idle(() => render(svg)))
+          .catch(() => {
+            if (!current) {
+              figure.hidden = true;
+            }
+          })
+      )
+    );
+
+  if (button) {
+    button.hidden = false;
+    // The button answers for what is on screen: pausing a hover preview stops it until the
+    // pointer leaves and comes back.
+    button.addEventListener("click", () => {
+      if (playing) {
+        pinned = false;
+        hovering = false;
+      } else {
+        pinned = true;
+      }
+      sync();
+    });
+  }
+
+  if (hasFinePointer(windowObj)) {
+    figure.addEventListener("pointerenter", () => {
+      hovering = true;
+      sync();
+    });
+    figure.addEventListener("pointerleave", () => {
+      hovering = false;
+      sync();
+    });
+  }
+
+  if ("IntersectionObserver" in windowObj) {
+    new windowObj.IntersectionObserver((entries) => {
+      inView = entries[entries.length - 1].isIntersecting;
+      sync();
+    }).observe(figure);
+  }
+
+  document.addEventListener("visibilitychange", sync);
+  windowObj.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", sync);
+  sync();
+}
+
+function setupTheme(windowObj, document) {
+  const html = document.documentElement;
+  const checkbox = document.getElementById("myonoffswitch");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
 
   function applyTheme(theme) {
     html.dataset.theme = theme;
     saveTheme(windowObj, theme);
-
-    if (tanChiShe) {
-      const snakeSrc = snakeSrcFor(theme);
-      const cached = snakeCache.get(snakeSrc);
-
-      if (cached) {
-        tanChiShe.src = snakeSrc;
-      } else {
-        // Not primed yet: load it, and only hide the grid if it is the current theme's grid that fails.
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          snakeCache.set(snakeSrc, img);
-          if (html.dataset.theme === theme) {
-            tanChiShe.src = snakeSrc;
-          }
-        };
-        img.onerror = () => {
-          snakeCache.set(snakeSrc, null);
-          const container = tanChiShe.closest(".tanChiShe");
-          if (container && html.dataset.theme === theme) {
-            container.style.display = "none";
-          }
-          console.warn("GitHub snake animation failed to load");
-        };
-        img.src = snakeSrc;
-      }
-    }
 
     if (metaTheme) {
       metaTheme.setAttribute("content", theme === "Dark" ? "#0a0a0f" : "#4a7dbd");
@@ -479,25 +615,17 @@ function setupTheme(windowObj, document) {
   const initialTheme = getTheme(windowObj);
   applyTheme(initialTheme);
 
-  // Warm both variants in the background so the first switch is instant.
-  const prime = () => {
-    primeSnake("Light");
-    primeSnake("Dark");
-  };
-  (windowObj.requestIdleCallback ?? ((run) => windowObj.setTimeout(run, 1200)))(prime);
-
   let irisToken = 0;
   let activeTransition = null;
   let activeIrisAnim = null;
 
   checkbox?.addEventListener("change", () => {
     const next = checkbox.checked ? "Light" : "Dark";
-    primeSnake(next);
 
-    // Radial iris reveal emanating from the clicked theme switch. Reduced motion gets an instant swap.
+    // Radial iris reveal from the knob that was just flipped. Reduced motion gets an instant swap.
     if (typeof document.startViewTransition === "function" && !prefersReducedMotion(windowObj)) {
-      const switchBox = checkbox.closest(".switch") || checkbox;
-      const rect = switchBox.getBoundingClientRect?.();
+      const origin = checkbox.closest(".onoffswitch")?.querySelector(".onoffswitch-switch") || checkbox;
+      const rect = origin.getBoundingClientRect?.();
       const canIris = Boolean(rect && typeof html.animate === "function");
       const token = ++irisToken;
 
@@ -536,8 +664,8 @@ function setupTheme(windowObj, document) {
                 ]
               },
               {
-                duration: 420,
-                easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+                duration: readDurationMs(document, "--dur-slow", 420),
+                easing: readToken(document, "--ease-in-out", "cubic-bezier(0.32, 0.72, 0, 1)"),
                 pseudoElement: "::view-transition-new(root)"
               }
             );
@@ -567,19 +695,27 @@ function setupMobileMenu(windowObj, document) {
   const menuBtn = document.querySelector(".mobile-menu-btn");
   const sidebar = document.querySelector(".simon-left");
   const overlay = document.querySelector(".mobile-overlay");
+  const main = document.getElementById("main-content");
 
   if (!menuBtn || !sidebar || !overlay) {
     return;
   }
 
   function syncAccessibility() {
+    const open = sidebar.classList.contains("active");
+
+    // While the drawer is open, Tab must not wander into the page behind the overlay.
+    if (main) {
+      main.inert = open && windowObj.innerWidth <= 800;
+    }
+
     if (windowObj.innerWidth > 800) {
       sidebar.removeAttribute("aria-hidden");
       overlay.setAttribute("aria-hidden", "true");
       return;
     }
 
-    sidebar.setAttribute("aria-hidden", sidebar.classList.contains("active") ? "false" : "true");
+    sidebar.setAttribute("aria-hidden", open ? "false" : "true");
     overlay.setAttribute("aria-hidden", overlay.classList.contains("active") ? "false" : "true");
   }
 
@@ -674,6 +810,13 @@ function setupLoadingState(windowObj, document) {
       resolve();
     };
 
+    // Warm cache: the fonts are already usable, so the loader is never shown at all.
+    if (document.fonts?.status === "loaded" && document.fonts.check?.('1em "Pacifico"')) {
+      pageLoading.classList.add("hidden");
+      hide();
+      return;
+    }
+
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     Promise.race([fontsReady, new Promise((r) => windowObj.setTimeout(r, 1200))]).then(() =>
       windowObj.setTimeout(hide, 80)
@@ -696,17 +839,31 @@ function setupCardSpotlight(windowObj, document) {
     return;
   }
 
-  // Only the card under the pointer is updated, so each frame restyles one element.
+  // Only the card under the pointer is updated, so each frame restyles one element. Its box is
+  // measured once when the pointer enters (and again after a scroll), never per frame: reading
+  // layout right after writing --mx/--my forced a synchronous layout on every pointer frame.
+  let scrolled = 0;
+  windowObj.addEventListener("scroll", () => (scrolled += 1), { passive: true });
+
   document.querySelectorAll(".projectItem").forEach((card) => {
     let frame = 0;
     let lastEvent = null;
+    let rect = null;
+    let measuredAt = -1;
 
     const paint = () => {
       frame = 0;
-      const rect = card.getBoundingClientRect();
+      if (!rect || measuredAt !== scrolled) {
+        rect = card.getBoundingClientRect();
+        measuredAt = scrolled;
+      }
       card.style.setProperty("--mx", `${lastEvent.clientX - rect.left}px`);
       card.style.setProperty("--my", `${lastEvent.clientY - rect.top}px`);
     };
+
+    card.addEventListener("pointerenter", () => {
+      rect = null;
+    });
 
     card.addEventListener("pointermove", (event) => {
       lastEvent = event;
@@ -769,8 +926,9 @@ function setupParallax(windowObj, document) {
   windowObj.addEventListener(
     "pointermove",
     (event) => {
-      targetX = (event.clientX / windowObj.innerWidth - 0.5) * -22;
-      targetY = (event.clientY / windowObj.innerHeight - 0.5) * -14;
+      // A gentle 12 x 8px drift: enough depth for glass over a photo, not enough to pull focus.
+      targetX = (event.clientX / windowObj.innerWidth - 0.5) * -12;
+      targetY = (event.clientY / windowObj.innerHeight - 0.5) * -8;
       wake();
     },
     { passive: true }
@@ -888,9 +1046,8 @@ function setupTypewriter(windowObj, document, startAfter) {
       const current = queue[lineIndex];
 
       if (!current) {
-        // Typing is over: blink four times, then let the caret fade out instead of blinking forever.
-        caret.classList.add("is-idle");
-        timerId = windowObj.setTimeout(() => caret.classList.add("is-done"), 4000);
+        // Typing is over: the caret rests a moment on the last letter, then fades (no blinking tail).
+        timerId = windowObj.setTimeout(() => caret.classList.add("is-done"), 400);
         return;
       }
 
@@ -899,17 +1056,18 @@ function setupTypewriter(windowObj, document, startAfter) {
       if (!char) {
         lineIndex += 1;
         charIndex = 0;
-        timerId = windowObj.setTimeout(step, 260);
+        timerId = windowObj.setTimeout(step, 120);
         return;
       }
 
       char.classList.remove("tw-pending");
       char.after(caret);
       charIndex += 1;
-      timerId = windowObj.setTimeout(step, char.textContent === " " ? 30 : 55);
+      // ~28ms a letter keeps both lines to about a second: it reads as typing, not as waiting.
+      timerId = windowObj.setTimeout(step, char.textContent === " " ? 16 : 28);
     };
 
-    timerId = windowObj.setTimeout(step, 350);
+    timerId = windowObj.setTimeout(step, 200);
   });
 
   return () => {
@@ -941,7 +1099,9 @@ export function collectLauncherItems(root) {
       desc: card.querySelector("p")?.textContent.trim() ?? "",
       host: describeHref(card.getAttribute("href")),
       href: card.getAttribute("href"),
-      icon: card.querySelector("img")?.getAttribute("src") ?? ""
+      icon: card.querySelector(".projectItemRight img")?.getAttribute("src") ?? "",
+      // Dark line-art logos sit on a frosted tile in the card; the launcher keeps that backing.
+      iconFrost: Boolean(card.querySelector(".projectItemRight.icon-frost"))
     }));
   });
 }
@@ -1065,6 +1225,7 @@ function setupLauncher(windowObj, document) {
       const icon = document.createElement("img");
       icon.src = item.icon;
       icon.alt = "";
+      icon.classList.toggle("is-frost", Boolean(item.iconFrost));
 
       const text = document.createElement("span");
       text.className = "launcher-option-text";
@@ -1263,6 +1424,48 @@ function setupSectionNav(windowObj, document) {
   }
 
   let currentId = pairs[0].section.id;
+  // After a click the page glides to the target; the sections it passes must not each grab the pill.
+  let lockedTo = null;
+  let releaseLock = null;
+  const hasScrollEnd = "onscrollend" in windowObj;
+
+  const lockUntilScrollEnds = (id) => {
+    // A new click supersedes the old lock without resyncing, so the pill does not flash back.
+    releaseLock?.(false);
+    lockedTo = id;
+    let timer = 0;
+    const unlock = (resync = true) => {
+      windowObj.clearTimeout(timer);
+      windowObj.removeEventListener("scrollend", unlock);
+      if (releaseLock === unlock) {
+        releaseLock = null;
+        lockedTo = null;
+        // The glide may have been interrupted by a manual scroll: follow where the page really is.
+        if (resync !== false) {
+          sync();
+        }
+      }
+    };
+    releaseLock = unlock;
+    windowObj.addEventListener("scrollend", unlock);
+    // Without scrollend, release after a typical glide; with it, this only covers a click that
+    // never scrolls (already at the target), so long glides are not cut short.
+    timer = windowObj.setTimeout(unlock, hasScrollEnd ? 3000 : 1000);
+  };
+
+  // On phones the strip scrolls sideways; fade its right edge only while more tabs hide there.
+  const syncOverflow = () => {
+    nav.classList.toggle("can-scroll-left", nav.scrollLeft > 2);
+    nav.classList.toggle("can-scroll-right", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  };
+  nav.addEventListener("scroll", syncOverflow, { passive: true });
+  windowObj.addEventListener("resize", syncOverflow, { passive: true });
+  // The stuck "top" button grows into the strip and web fonts change tab widths; neither scrolls.
+  if (topButton && "ResizeObserver" in windowObj) {
+    new windowObj.ResizeObserver(syncOverflow).observe(topButton);
+  }
+  document.fonts?.ready?.then(syncOverflow);
+  syncOverflow();
 
   const positionPill = (link, animate = true) => {
     if (!pill || !link) {
@@ -1300,11 +1503,20 @@ function setupSectionNav(windowObj, document) {
     if (activeLink) {
       positionPill(activeLink, animate);
       if (scrollNav && nav.scrollWidth > nav.clientWidth) {
-        activeLink.scrollIntoView?.({
-          inline: "nearest",
-          block: "nearest",
-          behavior: prefersReducedMotion(windowObj) ? "auto" : "smooth"
-        });
+        // Scroll only the nav strip sideways; scrollIntoView would also nudge the page vertically
+        // (sticky nav), which at the page end fought the footer check and pulled the page back up.
+        const navBox = nav.getBoundingClientRect();
+        const linkBox = activeLink.getBoundingClientRect();
+        const edge = 28; // clear the edge fade
+        const delta =
+          linkBox.left < navBox.left + edge
+            ? linkBox.left - navBox.left - edge
+            : linkBox.right > navBox.right - edge
+              ? linkBox.right - navBox.right + edge
+              : 0;
+        if (delta) {
+          nav.scrollBy?.({ left: delta, behavior: prefersReducedMotion(windowObj) ? "auto" : "smooth" });
+        }
       }
     }
   };
@@ -1315,7 +1527,10 @@ function setupSectionNav(windowObj, document) {
   windowObj.addEventListener("resize", () => setActive(currentId, { animate: false }), { passive: true });
 
   pairs.forEach(({ link, section }) => {
-    link.addEventListener("click", () => setActive(section.id, { animate: true, scrollNav: true }));
+    link.addEventListener("click", () => {
+      lockUntilScrollEnds(section.id);
+      setActive(section.id, { animate: true, scrollNav: true });
+    });
   });
 
   if (topButton) {
@@ -1324,6 +1539,7 @@ function setupSectionNav(windowObj, document) {
         top: 0,
         behavior: prefersReducedMotion(windowObj) ? "auto" : "smooth"
       });
+      lockUntilScrollEnds(pairs[0].section.id);
       setActive(pairs[0].section.id, { animate: true, scrollNav: true });
     });
   }
@@ -1337,6 +1553,8 @@ function setupSectionNav(windowObj, document) {
       (entries) => {
         const stuck = !entries[0].isIntersecting;
         nav.classList.toggle("is-stuck", stuck);
+        // The header (and the SimonSun gradient in it) is out of sight: let its loop rest.
+        document.documentElement.classList.toggle("is-header-off", stuck);
         if (topButton) {
           topButton.setAttribute("aria-hidden", stuck ? "false" : "true");
           topButton.tabIndex = stuck ? 0 : -1;
@@ -1347,19 +1565,42 @@ function setupSectionNav(windowObj, document) {
     stuckObserver.observe(header);
   }
 
+  // The last section is short, so at the page end its top never reaches the 15–35% band; once the
+  // footer comes into view the last section owns the pill, and the band takes over again on the way up.
+  let bandId = currentId;
+  let atEnd = false;
+  const sync = () => {
+    const id = atEnd ? pairs[pairs.length - 1].section.id : bandId;
+    if (!lockedTo && id !== currentId) {
+      setActive(id, { animate: true, scrollNav: true });
+    }
+  };
+
   const observer = new windowObj.IntersectionObserver(
     (entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible.length && visible[0].target.id !== currentId) {
-        setActive(visible[0].target.id, { animate: true, scrollNav: true });
+      if (visible.length) {
+        bandId = visible[0].target.id;
       }
+      sync();
     },
     { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
   );
 
   pairs.forEach(({ section }) => observer.observe(section));
+
+  const footer = document.querySelector("footer");
+  if (footer) {
+    new windowObj.IntersectionObserver(
+      (entries) => {
+        atEnd = entries[0].isIntersecting;
+        sync();
+      },
+      { threshold: 0 }
+    ).observe(footer);
+  }
 }
 
 export async function initHomePage({
@@ -1369,6 +1610,7 @@ export async function initHomePage({
 } = {}) {
   updateCopyrightYear(documentObj);
   setupTheme(windowObj, documentObj);
+  setupSnake(windowObj, documentObj);
   setupMobileMenu(windowObj, documentObj);
   const loaded = setupLoadingState(windowObj, documentObj);
   setupSidebarStagger(documentObj);

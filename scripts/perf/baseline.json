@@ -1,0 +1,877 @@
+{
+  "browser": "headless Chrome (pre-change baseline, software compositing; later runs use ego lite and are not directly comparable)",
+  "when": "2026-12-14T10:06:38.796Z",
+  "runs": [
+    {
+      "vp": "1440",
+      "theme": "Light",
+      "idleTop": {
+        "layout": 155,
+        "layoutMs": 4.6,
+        "recalc": 335,
+        "recalcMs": 131.8,
+        "paint": 361,
+        "paintMs": 94.4,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 4,
+        "layoutMs": 1,
+        "recalc": 181,
+        "recalcMs": 24.5,
+        "paint": 369,
+        "paintMs": 91.5,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 164,
+        "layoutMs": 5.7,
+        "recalc": 336,
+        "recalcMs": 148.2,
+        "paint": 386,
+        "paintMs": 115.9,
+        "frames": 180,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "hover": {
+        "layout": 213,
+        "layoutMs": 10.2,
+        "recalc": 508,
+        "recalcMs": 291.8,
+        "paint": 638,
+        "paintMs": 131.3,
+        "frames": 132,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 54,
+        "layoutMs": 1.7,
+        "recalc": 114,
+        "recalcMs": 55.7,
+        "paint": 317,
+        "paintMs": 24.4,
+        "frames": 53,
+        "p95": 16.8,
+        "over20": 1
+      },
+      "launcherKeys": {
+        "layout": 27,
+        "layoutMs": 0.7,
+        "recalc": 74,
+        "recalcMs": 28.9,
+        "paint": 62,
+        "paintMs": 19.5
+      },
+      "launcherToggle": {
+        "layout": 110,
+        "layoutMs": 6.2,
+        "recalc": 247,
+        "recalcMs": 89.6,
+        "paint": 334,
+        "paintMs": 54.1,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "stuckOpen": false
+      },
+      "preview": {
+        "layout": 115,
+        "layoutMs": 3.2,
+        "recalc": 273,
+        "recalcMs": 89.9,
+        "paint": 349,
+        "paintMs": 67.4,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "1440",
+      "theme": "Dark",
+      "idleTop": {
+        "layout": 447,
+        "layoutMs": 36.4,
+        "recalc": 839,
+        "recalcMs": 340.4,
+        "paint": 1078,
+        "paintMs": 212.3,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 2,
+        "layoutMs": 0.4,
+        "recalc": 180,
+        "recalcMs": 26.2,
+        "paint": 365,
+        "paintMs": 100.1,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 167,
+        "layoutMs": 11.3,
+        "recalc": 317,
+        "recalcMs": 123,
+        "paint": 424,
+        "paintMs": 96.8,
+        "frames": 180,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "hover": {
+        "layout": 212,
+        "layoutMs": 9.7,
+        "recalc": 504,
+        "recalcMs": 265,
+        "paint": 632,
+        "paintMs": 128,
+        "frames": 132,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 53,
+        "layoutMs": 1.7,
+        "recalc": 116,
+        "recalcMs": 59,
+        "paint": 335,
+        "paintMs": 25.2,
+        "frames": 54,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "launcherKeys": {
+        "layout": 26,
+        "layoutMs": 1,
+        "recalc": 73,
+        "recalcMs": 32.3,
+        "paint": 62,
+        "paintMs": 18.9
+      },
+      "launcherToggle": {
+        "layout": 107,
+        "layoutMs": 6.3,
+        "recalc": 244,
+        "recalcMs": 112.4,
+        "paint": 334,
+        "paintMs": 68.9,
+        "frames": 96,
+        "p95": 16.8,
+        "over20": 0,
+        "stuckOpen": false
+      },
+      "preview": {
+        "layout": 114,
+        "layoutMs": 3.8,
+        "recalc": 268,
+        "recalcMs": 103,
+        "paint": 341,
+        "paintMs": 69.5,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "2560",
+      "theme": "Light",
+      "idleTop": {
+        "layout": 159,
+        "layoutMs": 3.8,
+        "recalc": 340,
+        "recalcMs": 102.5,
+        "paint": 363,
+        "paintMs": 75.3,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 0,
+        "layoutMs": 0,
+        "recalc": 180,
+        "recalcMs": 22.2,
+        "paint": 360,
+        "paintMs": 79,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 138,
+        "layoutMs": 8.5,
+        "recalc": 260,
+        "recalcMs": 53.9,
+        "paint": 446,
+        "paintMs": 59.5,
+        "frames": 180,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "hover": {
+        "layout": 211,
+        "layoutMs": 6.9,
+        "recalc": 495,
+        "recalcMs": 161,
+        "paint": 615,
+        "paintMs": 77.6,
+        "frames": 132,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 54,
+        "layoutMs": 1.9,
+        "recalc": 115,
+        "recalcMs": 56.5,
+        "paint": 315,
+        "paintMs": 28.4,
+        "frames": 53,
+        "p95": 16.7,
+        "over20": 1
+      },
+      "launcherKeys": {
+        "layout": 25,
+        "layoutMs": 0.7,
+        "recalc": 73,
+        "recalcMs": 23.4,
+        "paint": 62,
+        "paintMs": 15.6
+      },
+      "launcherToggle": {
+        "layout": 109,
+        "layoutMs": 5.7,
+        "recalc": 246,
+        "recalcMs": 86.7,
+        "paint": 328,
+        "paintMs": 61.2,
+        "frames": 96,
+        "p95": 16.8,
+        "over20": 0,
+        "stuckOpen": false
+      },
+      "preview": {
+        "layout": 114,
+        "layoutMs": 3.3,
+        "recalc": 268,
+        "recalcMs": 92.6,
+        "paint": 344,
+        "paintMs": 72.8,
+        "frames": 97,
+        "p95": 16.8,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "2560",
+      "theme": "Dark",
+      "idleTop": {
+        "layout": 155,
+        "layoutMs": 3.8,
+        "recalc": 337,
+        "recalcMs": 104.5,
+        "paint": 363,
+        "paintMs": 70.1,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 0,
+        "layoutMs": 0,
+        "recalc": 180,
+        "recalcMs": 22.4,
+        "paint": 360,
+        "paintMs": 87.2,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 140,
+        "layoutMs": 8,
+        "recalc": 261,
+        "recalcMs": 56,
+        "paint": 450,
+        "paintMs": 57.1,
+        "frames": 180,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "hover": {
+        "layout": 209,
+        "layoutMs": 6.5,
+        "recalc": 492,
+        "recalcMs": 160.6,
+        "paint": 616,
+        "paintMs": 82.4,
+        "frames": 132,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 52,
+        "layoutMs": 1.7,
+        "recalc": 114,
+        "recalcMs": 51,
+        "paint": 331,
+        "paintMs": 24.4,
+        "frames": 53,
+        "p95": 16.8,
+        "over20": 1
+      },
+      "launcherKeys": {
+        "layout": 26,
+        "layoutMs": 0.5,
+        "recalc": 71,
+        "recalcMs": 23.7,
+        "paint": 58,
+        "paintMs": 20.9
+      },
+      "launcherToggle": {
+        "layout": 109,
+        "layoutMs": 6.2,
+        "recalc": 243,
+        "recalcMs": 86.6,
+        "paint": 326,
+        "paintMs": 60,
+        "frames": 96,
+        "p95": 16.8,
+        "over20": 0,
+        "stuckOpen": false
+      },
+      "preview": {
+        "layout": 114,
+        "layoutMs": 3,
+        "recalc": 264,
+        "recalcMs": 97.8,
+        "paint": 344,
+        "paintMs": 75.7,
+        "frames": 96,
+        "p95": 16.8,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "390",
+      "theme": "Light",
+      "idleTop": {
+        "layout": 152,
+        "layoutMs": 5,
+        "recalc": 334,
+        "recalcMs": 158.5,
+        "paint": 361,
+        "paintMs": 107.8,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 0,
+        "layoutMs": 0,
+        "recalc": 180,
+        "recalcMs": 21.5,
+        "paint": 362,
+        "paintMs": 69.7,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 155,
+        "layoutMs": 5.3,
+        "recalc": 334,
+        "recalcMs": 163.7,
+        "paint": 365,
+        "paintMs": 102.3,
+        "frames": 180,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 55,
+        "layoutMs": 1.7,
+        "recalc": 116,
+        "recalcMs": 55.9,
+        "paint": 208,
+        "paintMs": 26,
+        "frames": 54,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "drawer": {
+        "layout": 130,
+        "layoutMs": 4.5,
+        "recalc": 282,
+        "recalcMs": 113.1,
+        "paint": 286,
+        "paintMs": 69.2,
+        "frames": 108,
+        "p95": 16.7,
+        "over20": 0,
+        "drawerHidden": true
+      },
+      "preview": {
+        "layout": 112,
+        "layoutMs": 3,
+        "recalc": 261,
+        "recalcMs": 90.4,
+        "paint": 282,
+        "paintMs": 57.3,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "390",
+      "theme": "Dark",
+      "idleTop": {
+        "layout": 154,
+        "layoutMs": 5.7,
+        "recalc": 335,
+        "recalcMs": 186.4,
+        "paint": 363,
+        "paintMs": 117.5,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 0,
+        "layoutMs": 0,
+        "recalc": 180,
+        "recalcMs": 18.1,
+        "paint": 360,
+        "paintMs": 63.7,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 156,
+        "layoutMs": 5.3,
+        "recalc": 335,
+        "recalcMs": 138.3,
+        "paint": 365,
+        "paintMs": 97.9,
+        "frames": 180,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 53,
+        "layoutMs": 1.9,
+        "recalc": 113,
+        "recalcMs": 63,
+        "paint": 203,
+        "paintMs": 27.5,
+        "frames": 54,
+        "p95": 16.8,
+        "over20": 0
+      },
+      "drawer": {
+        "layout": 129,
+        "layoutMs": 4.2,
+        "recalc": 281,
+        "recalcMs": 117,
+        "paint": 286,
+        "paintMs": 71.5,
+        "frames": 108,
+        "p95": 16.8,
+        "over20": 0,
+        "drawerHidden": true
+      },
+      "preview": {
+        "layout": 114,
+        "layoutMs": 3.7,
+        "recalc": 264,
+        "recalcMs": 99.8,
+        "paint": 283,
+        "paintMs": 53.6,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "360",
+      "theme": "Light",
+      "idleTop": {
+        "layout": 150,
+        "layoutMs": 5.9,
+        "recalc": 331,
+        "recalcMs": 205.1,
+        "paint": 363,
+        "paintMs": 133.8,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 3,
+        "layoutMs": 0.5,
+        "recalc": 181,
+        "recalcMs": 16.7,
+        "paint": 360,
+        "paintMs": 55.2,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 172,
+        "layoutMs": 5.5,
+        "recalc": 339,
+        "recalcMs": 134.8,
+        "paint": 376,
+        "paintMs": 79.9,
+        "frames": 180,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 56,
+        "layoutMs": 1.6,
+        "recalc": 116,
+        "recalcMs": 56.4,
+        "paint": 208,
+        "paintMs": 25.8,
+        "frames": 54,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "drawer": {
+        "layout": 132,
+        "layoutMs": 3.9,
+        "recalc": 285,
+        "recalcMs": 101.8,
+        "paint": 288,
+        "paintMs": 62.7,
+        "frames": 108,
+        "p95": 16.7,
+        "over20": 0,
+        "drawerHidden": true
+      },
+      "preview": {
+        "layout": 113,
+        "layoutMs": 3.2,
+        "recalc": 262,
+        "recalcMs": 98.1,
+        "paint": 281,
+        "paintMs": 61,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    },
+    {
+      "vp": "360",
+      "theme": "Dark",
+      "idleTop": {
+        "layout": 150,
+        "layoutMs": 5.7,
+        "recalc": 331,
+        "recalcMs": 214.2,
+        "paint": 363,
+        "paintMs": 128.2,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "idleScrolled": {
+        "layout": 2,
+        "layoutMs": 0.1,
+        "recalc": 181,
+        "recalcMs": 18.8,
+        "paint": 360,
+        "paintMs": 59.8,
+        "running": [
+          "lineFocus@LI",
+          "focusPulse@focus",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI",
+          "lineFocus@LI"
+        ]
+      },
+      "scroll": {
+        "layout": 153,
+        "layoutMs": 6.2,
+        "recalc": 332,
+        "recalcMs": 206.7,
+        "paint": 367,
+        "paintMs": 111.9,
+        "frames": 180,
+        "p95": 16.7,
+        "over20": 0
+      },
+      "themeToggle": {
+        "layout": 53,
+        "layoutMs": 1.6,
+        "recalc": 111,
+        "recalcMs": 52.5,
+        "paint": 205,
+        "paintMs": 23,
+        "frames": 53,
+        "p95": 16.8,
+        "over20": 1
+      },
+      "drawer": {
+        "layout": 131,
+        "layoutMs": 4.2,
+        "recalc": 283,
+        "recalcMs": 105.3,
+        "paint": 286,
+        "paintMs": 63.1,
+        "frames": 108,
+        "p95": 16.8,
+        "over20": 0,
+        "drawerHidden": true
+      },
+      "preview": {
+        "layout": 113,
+        "layoutMs": 3.6,
+        "recalc": 262,
+        "recalcMs": 110.9,
+        "paint": 284,
+        "paintMs": 63.8,
+        "frames": 96,
+        "p95": 16.7,
+        "over20": 0,
+        "previewHidden": true
+      }
+    }
+  ],
+  "cls": {
+    "390": 0.053,
+    "1440": 0.045
+  },
+  "overflow": {
+    "320": {
+      "overflow": false,
+      "iconRows": 2
+    },
+    "360": {
+      "overflow": false,
+      "iconRows": 2
+    },
+    "390": {
+      "overflow": false,
+      "iconRows": 1
+    },
+    "480": {
+      "overflow": false,
+      "iconRows": 1
+    },
+    "560": {
+      "overflow": false,
+      "iconRows": 1
+    },
+    "800": {
+      "overflow": false,
+      "iconRows": 1
+    },
+    "1440": {
+      "overflow": false,
+      "iconRows": 1
+    },
+    "2560": {
+      "overflow": false,
+      "iconRows": 1
+    }
+  },
+  "reduced": {
+    "runningAnimations": 0,
+    "previewHideMs": 237,
+    "drawerHideMs": 1
+  }
+}

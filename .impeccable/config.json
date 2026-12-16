@@ -56,6 +56,33 @@
         ],
         "createdAt": "2026-12-01T11:42:35.029Z",
         "reason": "agent: .tc-img src is a 1x1 transparent GIF spacer that avoids a broken-image icon before the preview controller writes the real picture; not decorative content"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T11:08:07.476Z",
+        "reason": "Claude measured rendered pixels in ego lite 2026-12-14: card descriptions 6.5:1 light / 7.2:1 dark over the real glass backdrop; static scan cannot see the translucent glass-over-photo background"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T11:08:07.490Z",
+        "reason": "Claude measured rendered pixels in ego lite 2026-12-14: launcher field is dark glass, not a colour fill; placeholder 7.8:1 light, 4.8:1 dark after the dark-theme opacity fix; esc key 6-14:1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T11:08:07.502Z",
+        "reason": "Claude reviewed ego lite screenshots 2026-12-14: flagged inner boxes are 52px icon tiles inside project cards and the snake panel is a sibling of the card grid; no card-in-card"
       }
     ]
   }

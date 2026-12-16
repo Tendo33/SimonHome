@@ -21,10 +21,11 @@
   --dur-fast: 150ms; /* colour, border, opacity, icon swap, crisp exits */
   --dur-base: 260ms; /* lift, switch morph, gliding pill, toast, dialog in */
   --dur-slow: 420ms; /* drawer, reveal, theme iris, loader lift */
-  --dur-hero: 540ms; /* hero optical focus-in */
   --stagger: 28ms; /* per-item cascade, capped */
   --stagger-block: 55ms; /* between hero / sidebar blocks */
   --hover-intent: 220ms; /* pointer rest before tooltip appears */
+  --dur-loading: 1.2s; /* loader dot pulse, only while the page is loading */
+  --dur-ambient: 15s; /* the one allowed ambient loop (SimonSun gradient); paused off-screen */
   --rise-distance: 10px; /* restrained vertical glide */
   --lift: 2.5px; /* subtle card elevation on hover */
 }
@@ -43,7 +44,7 @@
 :root {
   color-scheme: light;
   --svg-color: #ffffff;
-  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.3.7);
+  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.0);
   --page-bg-color: #2f6ca3;
   --main-text-color: #ffffff;
   --muted-text-color: rgba(240, 246, 255, 0.74);
@@ -68,9 +69,9 @@
   --shadow-strong: 0 24px 48px rgba(6, 15, 28, 0.28);
   --back-filter-top: rgba(6, 18, 34, 0.24);
   --back-filter-color: rgba(6, 18, 34, 0.42);
-  --spot-1: rgb(255 255 255 / 78%);
-  --spot-2: rgb(255 255 255 / 18%);
-  --spot-fill: rgb(255 255 255 / 7%);
+  --spot-1: rgb(125 226 255 / 80%);
+  --spot-2: rgb(125 226 255 / 20%);
+  --spot-fill: rgb(125 226 255 / 7%);
   --glass-panel: rgb(8 22 36 / 82%);
   --fill: #ffffff;
   --loading-bg: radial-gradient(#e8f0fe, #d8eaff);
@@ -82,8 +83,10 @@
   --focus-dot-border: rgba(255, 255, 255, 0.65);
   --selection-bg: rgba(125, 226, 255, 0.28);
   --icon-well-bg: rgba(255, 255, 255, 0.08);
-  --icon-well-mid: rgba(255, 255, 255, 0.22);
-  --icon-well-light: rgba(248, 251, 255, 0.92);
+  --icon-frost-bg: rgba(226, 240, 255, 0.86);
+  --icon-tile-border: rgb(125 226 255 / 22%);
+  --icon-tile-border-hover: rgb(125 226 255 / 44%);
+  --scrollbar-thumb: rgb(255 255 255 / 30%);
   --jump-pill-active: rgba(255, 255, 255, 0.2);
   --sticky-nav-bg: rgba(8, 22, 38, 0.94);
 }
@@ -92,7 +95,11 @@
 html[data-theme="Dark"] {
   color-scheme: dark;
   --svg-color: #ffffff;
-  --main-bg-color: #0e1117;
+  /* two faint cool light pools give the glass cards something to sit on instead of flat black */
+  --main-bg-color:
+    radial-gradient(1100px 620px at 78% -8%, rgb(116 123 255 / 11%), transparent 62%),
+    radial-gradient(900px 640px at -6% 104%, rgb(64 132 214 / 9%), transparent 60%),
+    #0e1117;
   --page-bg-color: #0e1117;
   --main-text-color: #eef2f7;
   --muted-text-color: #93a1b5;
@@ -102,9 +109,9 @@ html[data-theme="Dark"] {
   --text-glow-color: rgb(124 132 255 / 72%);
   --tooltip-bg-color: rgb(238 243 248 / 96%);
   --tooltip-text-color: #111827;
-  --item-bg-color: rgba(22, 27, 36, 0.82);
-  --item-bg-end-color: rgba(18, 22, 30, 0.78);
-  --item-hover-color: rgba(32, 39, 51, 0.92);
+  --item-bg-color: rgba(21, 27, 40, 0.8);
+  --item-bg-end-color: rgba(17, 22, 33, 0.76);
+  --item-hover-color: rgba(30, 38, 54, 0.9);
   --item-left-title-color: #ffffff;
   --item-left-text-color: #a8b3c2;
   --footer-text-color: #93a1b5;
@@ -112,14 +119,14 @@ html[data-theme="Dark"] {
   --left-tag-hover: rgba(44, 52, 66, 0.95);
   --panel-bg-color: rgba(22, 26, 35, 0.98);
   --panel-text-color: #eef2f7;
-  --card-border-color: rgba(255, 255, 255, 0.09);
-  --card-border-hover: rgba(255, 255, 255, 0.22);
+  --card-border-color: rgba(255, 255, 255, 0.12);
+  --card-border-hover: rgba(255, 255, 255, 0.24);
   --shadow-strong: 0 24px 48px rgba(0, 0, 0, 0.5);
   --back-filter-top: rgba(116, 123, 255, 0.08);
   --back-filter-color: transparent;
-  --spot-1: rgb(255 255 255 / 55%);
-  --spot-2: rgb(255 255 255 / 11%);
-  --spot-fill: rgb(255 255 255 / 4%);
+  --spot-1: rgb(138 180 255 / 62%);
+  --spot-2: rgb(138 180 255 / 14%);
+  --spot-fill: rgb(138 180 255 / 5%);
   --glass-panel: rgb(18 22 30 / 90%);
   --fill: #ffffff;
   --loading-bg: radial-gradient(#111118, #0a0a0f);
@@ -131,8 +138,10 @@ html[data-theme="Dark"] {
   --focus-dot-border: rgba(255, 255, 255, 0.42);
   --selection-bg: rgba(132, 139, 255, 0.32);
   --icon-well-bg: rgba(255, 255, 255, 0.06);
-  --icon-well-mid: rgba(255, 255, 255, 0.16);
-  --icon-well-light: rgba(241, 245, 249, 0.92);
+  --icon-frost-bg: rgba(226, 236, 252, 0.84);
+  --icon-tile-border: rgb(138 180 255 / 20%);
+  --icon-tile-border-hover: rgb(138 180 255 / 42%);
+  --scrollbar-thumb: rgb(255 255 255 / 22%);
   --jump-pill-active: rgba(255, 255, 255, 0.14);
   --sticky-nav-bg: rgba(14, 18, 26, 0.96);
 }

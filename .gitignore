@@ -40,3 +40,6 @@ next-env.d.ts
 
 # impeccable hook cache (machine-specific absolute paths)
 .impeccable/hook.cache.json
+
+# local perf runs (npm run perf); baseline.json stays tracked
+scripts/perf/last-run.json

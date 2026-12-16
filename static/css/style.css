@@ -1,21 +1,21 @@
 /* ===== Font Faces ===== */
 @font-face {
   font-family: "Ubuntu";
-  src: url(../fonts/Ubuntu-Regular.woff2?v=1.3.7) format("woff2");
+  src: url(../fonts/Ubuntu-Regular.woff2?v=1.4.0) format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Ubuntu";
-  src: url(../fonts/Ubuntu-Bold.woff2?v=1.3.7) format("woff2");
+  src: url(../fonts/Ubuntu-Bold.woff2?v=1.4.0) format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Pacifico";
-  src: url(../fonts/Pacifico-Regular.woff2?v=1.3.7) format("woff2");
+  src: url(../fonts/Pacifico-Regular.woff2?v=1.4.0) format("woff2");
   font-display: swap;
 }
 
@@ -29,7 +29,20 @@ html {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  scrollbar-width: none; /* Firefox */
+}
+
+/* The page keeps a thin glass scrollbar so a long page still says where you are;
+   inner scrollers (sidebar, timeline, nav, launcher) stay bare and fade at their edges. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* inner strips scroll by drag/wheel and say so with masks; the launcher list keeps its own thin bar */
+.iconContainer,
+.simon-left,
+#line {
+  scrollbar-width: none;
 }
 
 ::selection {
@@ -56,20 +69,12 @@ input:focus-visible {
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
 }
 
-/* ===== Scrollbar (WebKit) ===== */
-
-::-webkit-scrollbar {
-  width: 0px;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: var(--main-text-color, #000000);
-  border-radius: 8px;
-  height: 20%;
-}
-
-::-webkit-scrollbar-track {
-  background-color: var(--main-bg-color, #ffffff);
+/* ===== Scrollbar ===== */
+/* Phones overlay their own scrollbar; the thin desktop bar above is enough. */
+@media (hover: none) {
+  html {
+    scrollbar-width: none;
+  }
 }
 
 /* ===== Body ===== */
@@ -120,7 +125,7 @@ html.theme-iris::view-transition-old(root) {
   opacity: 1;
   display: flex;
   /* Failsafe: fade out even if app.js never runs (blocked or failed to load) */
-  animation: loaderFailsafe 0.4s ease 4s forwards;
+  animation: loaderFailsafe var(--dur-slow) var(--ease-out) 4s forwards;
   justify-content: center;
   align-items: center;
   transition: opacity var(--dur-slow) var(--ease-out);
@@ -132,7 +137,7 @@ html.theme-iris::view-transition-old(root) {
   position: relative;
   border-radius: 50%;
   background: var(--loading-dot, #472eff);
-  animation: zoom 1.2s var(--ease-out) infinite;
+  animation: zoom var(--dur-loading) var(--ease-out) infinite;
 }
 
 @keyframes zoom {
@@ -212,9 +217,7 @@ html.theme-iris::view-transition-old(root) {
   aspect-ratio: auto;
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.22));
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    filter var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
 }
 
 html[data-theme="Dark"] .logo,
@@ -222,18 +225,10 @@ html[data-theme="Dark"] .index-logo {
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
 }
 
-/* Hover-only: silky spring tilt, fully interruptible without stepped keyframes */
+/* Hover-only tilt; a transition, so it reverses from wherever the pointer leaves it */
 @media (hover: hover) {
   .logo:hover {
     transform: scale(1.035) rotate(-3deg);
-    transition:
-      transform var(--dur-slow) var(--ease-spring),
-      filter var(--dur-base) var(--ease-out);
-    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.3));
-  }
-
-  html[data-theme="Dark"] .logo:hover {
-    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.24)) drop-shadow(0 8px 22px rgba(0, 0, 0, 0.5));
   }
 }
 
@@ -279,16 +274,16 @@ html[data-theme="Dark"] .index-logo {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 13px;
+  gap: 5px;
+  padding: 11px;
 }
 
 .left-tag-item {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 28px;
-  padding: 4px 10px;
+  min-height: 26px;
+  padding: 3px 9px;
   line-height: 1.35;
   font-size: 12.5px;
   border-radius: 9px;
@@ -297,15 +292,16 @@ html[data-theme="Dark"] .index-logo {
   transition:
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    transform var(--dur-base) var(--ease-spring);
+    box-shadow var(--dur-fast) var(--ease-out);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.left-tag-item:hover {
-  background: var(--left-tag-hover);
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 24%);
+/* Tags are not links: hover only warms the colour, nothing lifts as if it could be pressed */
+@media (hover: hover) {
+  .left-tag-item:hover {
+    background: var(--left-tag-hover);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 24%);
+  }
 }
 
 /* ===== Timeline ===== */
@@ -315,7 +311,27 @@ html[data-theme="Dark"] .index-logo {
   min-height: 190px;
   display: flex;
   flex-direction: column;
-  padding: 8px 16px;
+  padding: 10px 16px 8px;
+}
+
+.left-time-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--main-text-color);
+}
+
+.left-time-title span {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-text-color);
 }
 
 #line {
@@ -360,41 +376,20 @@ html[data-theme="Dark"] .index-logo {
   top: 18px;
 }
 
+/* "Now" is marked by colour and a still halo; a looping pulse said nothing new and never stopped */
 #line li:first-child .focus:first-child {
   background-color: var(--timeline-dot, #aaffcd);
-}
-
-/* The pulse is a ring that scales and fades (compositor only); it used to animate box-shadow, which repaints every frame */
-#line li:first-child .focus:first-child::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  background: var(--timeline-dot, #aaffcd);
-  opacity: 0;
-  pointer-events: none;
-  animation: focusPulse 2.4s var(--ease-out) infinite;
+  box-shadow: 0 0 0 3px rgb(170 255 205 / 22%);
 }
 
 #line::-webkit-scrollbar {
   display: none;
 }
 
-@keyframes focusPulse {
-  0% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(2.6);
-  }
-}
-
 /* ===== Right Content ===== */
 .simon-right {
   width: calc(100% - 256px);
+  min-width: 0;
   display: flex;
   padding: 20px 24px 56px;
   position: relative;
@@ -441,8 +436,19 @@ html[data-theme="Dark"] .index-logo {
   font-family: "Pacifico", cursive;
   font-weight: 400;
   text-shadow: none;
-  animation: backgroundSizeAnimation 10s ease-in-out infinite;
+  /* Pacifico's final stroke overhangs its advance box; background-clip:text would shave it flat */
+  display: inline-block;
+  padding-right: 0.12em;
+  margin-right: -0.12em;
+  /* The one ambient loop on the page: it is the signature, so it flows, but only while it can be seen */
+  animation: backgroundSizeAnimation var(--dur-ambient) ease-in-out infinite;
   background-image: var(--gradient);
+  /* Own layer: each frame repaints only the 15 glyphs, not the hero glass behind them */
+  will-change: transform;
+}
+
+html.is-header-off .gradientText {
+  animation-play-state: paused;
 }
 
 @keyframes backgroundSizeAnimation {
@@ -463,11 +469,6 @@ html[data-theme="Dark"] .index-logo {
   }
 }
 
-/* Slow down gradient animation for better readability */
-.gradientText {
-  animation-duration: 15s;
-}
-
 .neonText {
   color: #fff;
   text-shadow:
@@ -479,7 +480,7 @@ html[data-theme="Dark"] .index-logo {
 
 .purpleText {
   color: var(--purple-text-color);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .textBackground {
@@ -554,6 +555,7 @@ header .description:nth-of-type(2) .textBackground {
 }
 
 .switch {
+  position: relative;
   width: 54px;
   height: 42px;
   box-sizing: border-box;
@@ -567,7 +569,7 @@ header .description:nth-of-type(2) .textBackground {
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out),
-    transform var(--dur-base) var(--ease-spring);
+    transform var(--dur-base) var(--ease-out);
   flex-shrink: 0;
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.1),
@@ -597,7 +599,7 @@ header .description:nth-of-type(2) .textBackground {
 }
 
 .iconItem:focus-visible {
-  transform: translateY(-3px) scale(1.05);
+  transform: translateY(calc(var(--lift) * -1));
   background-color: var(--item-hover-color);
   border-color: rgba(255, 255, 255, 0.15);
   box-shadow:
@@ -609,7 +611,7 @@ header .description:nth-of-type(2) .textBackground {
 /* Hover only with a real pointer: a tap on a phone would otherwise leave the button lifted */
 @media (hover: hover) {
   .iconItem:hover {
-    transform: translateY(-3px) scale(1.05);
+    transform: translateY(calc(var(--lift) * -1));
     background-color: var(--item-hover-color);
     border-color: rgba(255, 255, 255, 0.15);
     box-shadow:
@@ -619,13 +621,14 @@ header .description:nth-of-type(2) .textBackground {
   }
 
   .iconItem:hover:active {
-    transform: translateY(-3px) scale(0.94);
+    transform: translateY(calc(var(--lift) * -1)) scale(0.95);
     transition-duration: var(--dur-instant);
   }
 }
 
 /* Keyboard focus shows the tip at once; a mouse waits a beat so sweeping across the row does not strobe them */
-.iconItem:focus-visible .iconTip {
+.iconItem:focus-visible .iconTip,
+.switch:has(:focus-visible) .iconTip {
   opacity: 1;
   transform: translate(-50%, 0);
   transition-duration: var(--dur-fast);
@@ -633,7 +636,8 @@ header .description:nth-of-type(2) .textBackground {
 }
 
 @media (hover: hover) {
-  .iconItem:hover .iconTip {
+  .iconItem:hover .iconTip,
+  .switch:hover .iconTip {
     opacity: 1;
     transform: translate(-50%, 0);
     transition-duration: var(--dur-fast);
@@ -643,7 +647,7 @@ header .description:nth-of-type(2) .textBackground {
 }
 
 .iconItem:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
   transition-duration: var(--dur-instant);
 }
 
@@ -651,7 +655,7 @@ header .description:nth-of-type(2) .textBackground {
   .switch:hover {
     background-color: var(--item-hover-color);
     border-color: rgba(255, 255, 255, 0.15);
-    transform: scale(1.05);
+    transform: translateY(calc(var(--lift) * -1));
     box-shadow:
       0 8px 24px rgba(0, 0, 0, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -710,16 +714,123 @@ header .description:nth-of-type(2) .textBackground {
   }
 }
 
-/* ===== Snake Animation ===== */
+/* ===== Contribution snake: a glass bay that plays on demand =====
+   The snake is a 76s CSS animation inside the SVG; left running it re-styles ~390 cells every
+   frame forever. It now rests on its first frame and plays while a pointer is over the bay or
+   after the play button is pressed (app.js setupSnake). */
 .tanChiShe {
-  width: 88%;
-  margin-top: 8px;
+  margin: 8px 0 0;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: var(--item-bg-color);
+  border: 1px solid var(--card-border-color);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.tanChiShe img {
+.tanChiShe[hidden] {
+  display: none;
+}
+
+.tanChiShe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--muted-text-color);
+}
+
+.tanChiShe-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tanChiShe-title svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.tanChiShe-play {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--card-border-color);
+  background: rgb(255 255 255 / 6%);
+  color: var(--main-text-color);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.tanChiShe-play svg {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.tanChiShe-play .i-pause,
+.tanChiShe.is-playing .tanChiShe-play .i-play {
+  opacity: 0;
+}
+
+.tanChiShe.is-playing .tanChiShe-play .i-pause {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tanChiShe-play:hover {
+    background: var(--jump-pill-active);
+    border-color: var(--card-border-hover);
+  }
+}
+
+.tanChiShe-play:active {
+  transform: scale(0.95);
+}
+
+/* the box is reserved before the SVG arrives, so nothing below it moves; on wide screens the
+   bay keeps the card grid's width but the grid itself stops at its native 880px */
+.tanChiShe-canvas {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+  aspect-ratio: 880 / 168;
+  /* The bay is dark glass in both themes, so the grid uses one dark-surface ramp: empty days
+     are a faint frost, busy days climb to GitHub's brightest green. The SVG ships without
+     its own palette (see prepareSnakeSvg). */
+  --cb: rgb(255 255 255 / 5%);
+  --cs: #a371f7;
+  --ce: rgb(255 255 255 / 9%);
+  --c0: rgb(255 255 255 / 9%);
+  --c1: #0e4429;
+  --c2: #006d32;
+  --c3: #26a641;
+  --c4: #39d353;
+}
+
+html:not(.js) .tanChiShe-canvas {
+  display: none;
+}
+
+.tanChiShe noscript img,
+.tanChiShe-fallback {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
 }
 
 /* ===== Quick Section Navigation (Apple segmented control + sticky capsule) ===== */
@@ -741,6 +852,9 @@ header .description:nth-of-type(2) .textBackground {
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* the pill resizes per label and the back-to-top slot opens once when the bar sticks;
+     containment keeps that layout work inside the capsule */
+  contain: layout;
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
@@ -795,7 +909,7 @@ header .description:nth-of-type(2) .textBackground {
   padding: 5px 12px;
   border-radius: 9px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.3;
   color: var(--muted-text-color);
   border: 1px solid transparent;
@@ -803,7 +917,7 @@ header .description:nth-of-type(2) .textBackground {
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
-    transform var(--dur-instant) var(--ease-out);
+    transform var(--dur-base) var(--ease-out);
 }
 
 .section-nav-link:hover,
@@ -910,7 +1024,7 @@ header .description:nth-of-type(2) .textBackground {
 
 .title-count {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   padding: 4px 8px;
@@ -921,11 +1035,13 @@ header .description:nth-of-type(2) .textBackground {
   text-shadow: none;
 }
 
-.title:hover {
-  text-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.4),
-    0 6px 18px rgba(0, 0, 0, 0.3),
-    0 0 36px rgba(66, 133, 244, 0.2);
+@media (hover: hover) {
+  .title:hover {
+    text-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.4),
+      0 6px 18px rgba(0, 0, 0, 0.3),
+      0 0 36px rgba(66, 133, 244, 0.2);
+  }
 }
 
 /* ===== Project Cards ===== */
@@ -952,7 +1068,7 @@ header .description:nth-of-type(2) .textBackground {
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-spring);
+    transform var(--dur-base) var(--ease-out);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.14),
     0 1px 3px rgba(0, 0, 0, 0.08),
@@ -973,8 +1089,13 @@ header .description:nth-of-type(2) .textBackground {
     transform: translateY(calc(var(--lift) * -1));
   }
 
+  /* the icon leans 1.5px toward the corner the link opens to, matching the ↗ beside the title */
   .projectItem:hover .projectItemRight img {
-    transform: translateY(-2px) scale(1.06);
+    translate: 1.5px -1.5px;
+  }
+
+  .projectItem:hover .projectItemRight {
+    border-color: var(--icon-tile-border-hover);
   }
 }
 
@@ -994,6 +1115,7 @@ header .description:nth-of-type(2) .textBackground {
 .projectItemLeft p {
   font-size: 13px;
   margin-top: 6px;
+  text-wrap: pretty;
   color: var(--item-left-text-color);
   line-height: 1.5;
   letter-spacing: 0.01em;
@@ -1025,7 +1147,7 @@ header .description:nth-of-type(2) .textBackground {
     display: inline-block;
     margin-left: 5px;
     font-size: 0.78em;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--muted-text-color);
     opacity: 0;
     transform: translate(-3px, 2px);
@@ -1047,38 +1169,75 @@ header .description:nth-of-type(2) .textBackground {
   }
 }
 
+/* -- Icon tiles: one 52px glass well, two fillings --
+   default  transparent colour glyph on the glass well
+   .icon-bleed  logos that bring their own square fill it edge to edge (no frame inside a frame)
+   .icon-frost  dark line art sits on a soft ice-blue frost instead of a hard white plate */
 .projectItemRight {
+  position: relative;
   overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
   background: var(--icon-well-bg);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--icon-tile-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
   flex-shrink: 0;
-}
-
-.projectItemRight.icon-mid {
-  background: var(--icon-well-mid);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-.projectItemRight.icon-light {
-  background: var(--icon-well-light);
-  border-color: rgba(255, 255, 255, 0.45);
-  padding: 4px;
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .projectItemRight img {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   border-radius: 8px;
   background: transparent;
-  transition: transform var(--dur-base) var(--ease-spring);
+  transition: translate var(--dur-base) var(--ease-out);
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.16));
+}
+
+.projectItemRight.icon-bleed {
+  border-color: transparent;
+}
+
+.projectItemRight.icon-bleed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  filter: none;
+}
+
+/* a hairline of glass over the logo, so a dark square still reads as a tile on dark glass */
+.projectItemRight.icon-bleed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    inset 0 0 0 1px rgb(255 255 255 / 12%);
+  pointer-events: none;
+}
+
+/* the logo is the whole tile here, so it stays put; the tile edge brightens instead */
+@media (hover: hover) {
+  .projectItem:hover .projectItemRight.icon-bleed img {
+    translate: none;
+  }
+}
+
+.projectItemRight.icon-frost {
+  background: var(--icon-frost-bg);
+  border-color: rgb(255 255 255 / 40%);
+}
+
+.projectItemRight.icon-frost img {
+  width: 32px;
+  height: 32px;
+  filter: none;
 }
 
 /* ===== Skills ===== */
@@ -1093,7 +1252,9 @@ header .description:nth-of-type(2) .textBackground {
     0 4px 16px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
 }
 
 .skill picture {
@@ -1106,6 +1267,27 @@ header .description:nth-of-type(2) .textBackground {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+/* LLM / Agent work has no icon on skillicons.dev; quiet pills in the title-count style */
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-tags li {
+  font-size: 13px;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--item-bg-color);
+  border: 1px solid var(--card-border-color);
+  color: var(--muted-text-color);
+  white-space: nowrap;
 }
 
 .listStatus {
@@ -1275,10 +1457,6 @@ footer {
     padding: 16px 16px 48px;
   }
 
-  .tanChiShe {
-    width: 100%;
-  }
-
   .description {
     font-size: clamp(0.95rem, 0.85rem + 0.6vw, 1.15rem);
   }
@@ -1319,6 +1497,22 @@ footer {
     display: none;
   }
 
+  /* more tabs hide past the right edge: fade it so the strip says it scrolls */
+  .section-nav.can-scroll-right {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+
+  .section-nav.can-scroll-left {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px);
+    mask-image: linear-gradient(90deg, transparent, #000 28px);
+  }
+
+  .section-nav.can-scroll-left.can-scroll-right {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  }
+
   .section-nav-link,
   .section-nav-top {
     flex-shrink: 0;
@@ -1334,12 +1528,16 @@ footer {
     align-items: center;
   }
 
-  /* Improve mobile two-column layout for larger phones */
-  @media (min-width: 480px) {
+  /* Two columns only once a card can hold a long unbroken title (e.g. MoodShakerFront) */
+  @media (min-width: 560px) {
     .projectList {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+  }
+
+  .projectItemLeft h3 {
+    overflow-wrap: anywhere;
   }
 
   .projectItemLeft p {
@@ -1352,14 +1550,21 @@ footer {
   }
 
   .projectItemRight {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
   }
 
   .projectItemRight img {
-    width: 38px;
-    height: 38px;
+    width: 30px;
+    height: 30px;
   }
+
+  .projectItemRight.icon-frost img {
+    width: 28px;
+    height: 28px;
+  }
+
 
   .skill {
     padding: 14px;
@@ -1452,19 +1657,15 @@ footer {
 .tc-main {
   z-index: 50001;
   width: 80%;
-  max-width: 220px;
+  max-width: min(300px, 84vw);
   background: var(--panel-bg-color);
   border: 1px solid var(--card-border-color);
   border-radius: 16px;
   display: block;
-  /* Quick Look physics: optical focus-in from the trigger button, decisive shrink-back on close */
-  transition:
-    transform var(--dur-fast) var(--ease-in),
-    filter var(--dur-fast) var(--ease-in);
+  /* Grows out of the pressed icon and shrinks back into it; the origin is set in app.js */
+  transition: transform var(--dur-fast) var(--ease-in);
   overflow: hidden;
-  /* transform-origin is set from the pressed icon in app.js */
   transform: scale(0.86);
-  filter: blur(3px);
   box-shadow: var(--shadow-strong);
   position: relative;
   padding-top: 38px;
@@ -1495,10 +1696,7 @@ footer {
 
 .tc-main.active {
   transform: scale(1);
-  filter: blur(0);
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    filter var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
 }
 
 .tc-close {
@@ -1535,8 +1733,8 @@ html[data-theme="Dark"] .tc-close:hover {
 /* ===== Theme Switch ===== */
 .onoffswitch {
   position: relative;
-  width: 38px;
-  height: 20px;
+  width: 44px;
+  height: 24px;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -1607,37 +1805,83 @@ html[data-theme="Dark"] .tc-close:hover {
   text-align: right;
 }
 
+/* The knob says which theme is on: a sun in light, a moon in dark. Checked = light (knob left). */
 .onoffswitch-switch {
   display: block;
-  width: 14px;
-  height: 14px;
-  background: #ffffff;
+  width: 18px;
+  height: 18px;
   position: absolute;
   top: 3px;
-  right: 5px;
-  border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  right: 3px;
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+/* the white disc is its own layer so a press can stretch it without squashing the glyph */
+.onoffswitch-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transform-origin: right center;
+  transition: scale var(--dur-instant) var(--ease-out);
+}
+
+.onoffswitch-switch svg {
+  position: absolute;
+  inset: 3px;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transition:
-    transform var(--dur-base) var(--ease-in-out),
-    width var(--dur-fast) var(--ease-in-out);
+    opacity var(--dur-fast) var(--ease-out),
+    rotate var(--dur-base) var(--ease-in-out);
+}
+
+.knob-sun {
+  stroke: #f2a31b;
+}
+
+.knob-moon {
+  stroke: #5965ff;
+}
+
+/* dark (unchecked): moon showing, sun turned away */
+.knob-sun {
+  opacity: 0;
+  rotate: -90deg;
+}
+
+.onoffswitch-checkbox:checked + .onoffswitch-label .knob-sun {
+  opacity: 1;
+  rotate: 0deg;
+}
+
+.onoffswitch-checkbox:checked + .onoffswitch-label .knob-moon {
+  opacity: 0;
+  rotate: 90deg;
 }
 
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
   transform: none;
 }
 
-/* knob travel: 38px track - 14px knob - 2 x 5px inset = 14px */
+/* knob travel: 44px track - 18px knob - 2 x 3px inset = 20px */
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
-  transform: translateX(-14px);
+  transform: translateX(-20px);
 }
 
-/* iOS Control Center tactile squish while holding the switch */
-.onoffswitch-label:active .onoffswitch-switch {
-  width: 18px;
+.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch::before {
+  transform-origin: left center;
 }
 
-.onoffswitch-checkbox:checked + .onoffswitch-label:active .onoffswitch-switch {
-  transform: translateX(-10px);
+/* holding the switch stretches the disc toward where it will go */
+.onoffswitch-label:active .onoffswitch-switch::before {
+  scale: 1.2 1;
 }
 
 /* ===== Highlights ===== */
@@ -1689,15 +1933,19 @@ html[data-theme="Dark"] .tc-close:hover {
   );
 }
 
-.projectItem:hover::before,
-.projectItem:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .projectItem:hover::before,
+  .projectItem:hover::after {
+    opacity: 1;
+  }
 }
 
-/* -- Entrance: Apple optical focus-in on hero, restrained glide on scroll -- */
+/* -- Entrance -- */
+/* One entrance for the whole page: fade + a 10px glide on the independent `translate`
+   property, so it never fights the hover/press `transform` on the same element. */
 .js .hero-rise {
-  animation: heroFocusIn var(--dur-hero) var(--ease-out) backwards;
-  animation-delay: calc(var(--rise, 0) * var(--stagger-block) + 90ms);
+  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--rise, 0) * var(--stagger-block));
 }
 
 header .description:nth-of-type(1) {
@@ -1736,30 +1984,21 @@ header .tanChiShe {
   animation-delay: calc(min(var(--i, 0), 5) * var(--stagger) + 45ms);
 }
 
-@keyframes heroFocusIn {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise-distance)) scale(0.988);
-    filter: blur(4px);
-  }
-}
-
 @keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(var(--rise-distance)) scale(0.988);
+    translate: 0 var(--rise-distance);
   }
 }
 
 /* Entrances are held at their first frame until the loader lifts (html.is-ready),
    so they play in view instead of finishing behind the overlay. */
 .js:not(.is-ready) .hero-rise,
-.js:not(.is-ready) .simon-left > *,
-.js:not(.is-ready) .left-tag-item {
+.js:not(.is-ready) .simon-left > * {
   animation-play-state: paused;
 }
 
-/* -- Sidebar: blocks slide in from the left, tags pop in one by one -- */
+/* -- Sidebar: its blocks rise in with the hero, one beat apart; the tags come with their block -- */
 .logo {
   --s: 0;
   transform-origin: 50% 85%;
@@ -1778,51 +2017,16 @@ header .tanChiShe {
 }
 
 .js .simon-left > * {
-  animation: sideIn var(--dur-slow) var(--ease-out) backwards;
-  animation-delay: calc(var(--s, 0) * var(--stagger-block) + 60ms);
-}
-
-/* Two animations so opacity eases out (never through the spring) while only the transform overshoots */
-.js .left-tag-item {
-  animation:
-    tagPop var(--dur-slow) var(--ease-spring) backwards,
-    tagFade var(--dur-slow) var(--ease-out) backwards;
-  animation-delay:
-    calc(min(var(--i, 0), 7) * var(--stagger) + 60ms),
-    calc(min(var(--i, 0), 7) * var(--stagger) + 60ms);
-}
-
-@keyframes sideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-}
-
-@keyframes tagPop {
-  from {
-    transform: translateY(6px) scale(0.9);
-  }
-}
-
-@keyframes tagFade {
-  from {
-    opacity: 0;
-  }
+  animation: riseIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--s, 0) * var(--stagger-block));
 }
 
 .left-div {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 6%), transparent 45%);
 }
 
-/* (the transition lives with the base .left-tag-item rule; a second definition here used to override it and drop the border-color fade) */
 @media (hover: hover) {
-  .left-tag-item:hover {
-    transform: translateY(-2px);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
-  }
-
-  /* keep hover tilt pure-transition without restarting sideIn */
+  /* the entrance moves `translate`, the tilt moves `transform`: they never restart each other */
   .js .simon-left > .logo:hover {
     transform: scale(1.035) rotate(-3deg);
   }
@@ -1848,13 +2052,15 @@ header .tanChiShe {
 
 #line .focus {
   transition:
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-#line li:hover .focus {
-  background-color: var(--timeline-dot, #aaffcd);
-  box-shadow: 0 0 0 3px rgb(170 255 205 / 16%);
+@media (hover: hover) {
+  #line li:hover .focus {
+    background-color: var(--timeline-dot, #aaffcd);
+    box-shadow: 0 0 0 3px rgb(170 255 205 / 16%);
+  }
 }
 
 /* Timeline items are brightest mid-box and dim toward the faded edges as you scroll */
@@ -1904,20 +2110,10 @@ header .tanChiShe {
   box-shadow: 0 0 8px var(--text-glow-color);
 }
 
-/* Solid while typing; once the last line is done it blinks four times, then fades away */
-.tw-caret.is-idle {
-  animation: caretBlink 1s steps(1) 4;
-}
-
+/* Solid while typing; when the last line is done it simply fades out (no blinking tail) */
 .tw-caret.is-done {
   opacity: 0;
   transition: opacity var(--dur-base) var(--ease-out);
-}
-
-@keyframes caretBlink {
-  50% {
-    opacity: 0;
-  }
 }
 
 /* -- ⌘K launcher (glass panel) -- */
@@ -1949,9 +2145,10 @@ header .tanChiShe {
   flex-direction: column;
 }
 
-/* Entrance only while actually opening, so cancelling an exit does not replay it from invisible */
+/* Entrance only while actually opening, so cancelling an exit does not replay it from invisible.
+   ⌘K is a repeated action, so it gets the fast beat. */
 .launcher.is-entering {
-  animation: launcherIn var(--dur-base) var(--ease-out);
+  animation: launcherIn var(--dur-fast) var(--ease-out);
 }
 
 /* app.js sets data-closing, waits one --dur-fast, then calls close() */
@@ -1963,7 +2160,6 @@ header .tanChiShe {
   from {
     opacity: 0;
     transform: translateY(-6px) scale(0.975);
-    filter: blur(4px);
   }
 }
 
@@ -1971,7 +2167,6 @@ header .tanChiShe {
   to {
     opacity: 0;
     transform: translateY(-4px) scale(0.985);
-    filter: blur(2px);
   }
 }
 
@@ -1980,7 +2175,7 @@ header .tanChiShe {
 }
 
 .launcher.is-entering::backdrop {
-  animation: fadeIn var(--dur-base) var(--ease-out);
+  animation: fadeIn var(--dur-fast) var(--ease-out);
 }
 
 .launcher[data-closing]::backdrop {
@@ -2030,6 +2225,11 @@ header .tanChiShe {
   opacity: 0.7;
 }
 
+/* the dark theme's body text is already dimmer; at 0.7 the hint fell to ~3.6:1 */
+html[data-theme="Dark"] .launcher-input::placeholder {
+  opacity: 0.9;
+}
+
 .launcher kbd {
   font-family: inherit;
   font-size: 11px;
@@ -2063,9 +2263,9 @@ header .tanChiShe {
   pointer-events: none;
   opacity: 0;
   z-index: 0;
+  /* rows are the same height except a wrapped description; the height snaps, the glide is transform-only */
   transition:
-    transform 190ms var(--ease-in-out),
-    height 190ms var(--ease-in-out),
+    transform var(--dur-fast) var(--ease-in-out),
     opacity var(--dur-fast) var(--ease-out);
 }
 
@@ -2116,6 +2316,12 @@ header .tanChiShe {
   object-fit: contain;
   flex-shrink: 0;
   border-radius: 6px;
+}
+
+.launcher-option img.is-frost {
+  box-sizing: border-box;
+  padding: 3px;
+  background: var(--icon-frost-bg);
 }
 
 .launcher-option-text {
@@ -2199,12 +2405,10 @@ header .tanChiShe {
     display: none;
   }
 
-  .js .simon-left > *,
-  .js .left-tag-item {
+  /* The drawer opens often: it slides in as one piece and its contents do not replay their entrance */
+  .js .simon-left > * {
     animation-name: none;
   }
-
-  /* The drawer opens often: it slides in as one piece and its contents do not replay their entrance */
 }
 
 @media (min-width: 801px) and (max-height: 760px) {
@@ -2237,6 +2441,24 @@ header .tanChiShe {
   }
 }
 
+/* ===== Responsive: narrow phones (360px Android) — the six controls stay on one row ===== */
+@media (max-width: 380px) {
+  .iconContainer {
+    gap: 7px;
+  }
+
+  .iconItem {
+    width: 42px;
+  }
+}
+
+/* ===== Responsive: wide screens — use the width instead of a 900px strip in a sea of blur ===== */
+@media (min-width: 1600px) {
+  .simon-main {
+    max-width: min(1460px, 86vw);
+  }
+}
+
 /* No pointer: no parallax, no spotlight */
 @media (hover: none) {
   .simon-filter {
@@ -2263,13 +2485,9 @@ header .tanChiShe {
 
   .js .hero-rise,
   .js .simon-left > *,
-  .js .left-tag-item,
   .reveal-ready .scroll-rise.is-visible :is(.title, .skill, .projectItem),
-  .logo:hover,
   #line li,
-  #line li:first-child .focus:first-child::after,
   .gradientText,
-  .tw-caret,
   .iconItem[data-copy-state="failed"],
   .launcher[open],
   .launcher::backdrop {
@@ -2286,14 +2504,13 @@ header .tanChiShe {
   /* hover and press answer with colour and glow only, nothing travels or scales */
   .projectItem:hover,
   .projectItem.pressed,
-  .left-tag-item:hover,
   .section-nav-link:hover,
   .section-nav-top:hover,
   .iconItem:hover,
   .iconItem:active,
+  .tanChiShe-play:active,
   .switch:hover,
   .logo:hover,
-  .projectItem:hover .projectItemRight img,
   .projectItem:hover .projectItemLeft h3,
   .projectItem:focus-visible .projectItemLeft h3,
   .projectItemLeft h3::after,
@@ -2303,6 +2520,16 @@ header .tanChiShe {
   #line li:hover time,
   .iconItem:focus-visible {
     transform: none !important;
+  }
+
+  .projectItem:hover .projectItemRight img,
+  .onoffswitch-switch svg {
+    translate: none !important;
+    rotate: none !important;
+  }
+
+  .onoffswitch-label:active .onoffswitch-switch::before {
+    scale: none;
   }
 
   /* The tooltip keeps its centring but no longer slides its last 6px. */
@@ -2320,9 +2547,24 @@ header .tanChiShe {
     opacity: 1;
   }
 
-  /* Fades that explain a state change stay (shortened); movement goes. */
-  #toast-notification,
+  /* Overlays: a short fade, and visibility follows that fade instead of the full-motion delay
+     (shortening only the duration left the 150–260ms visibility delay in place, so they hid slower). */
+  .simon-left,
   .tc,
+  #toast-notification {
+    transition:
+      opacity var(--dur-instant) var(--ease-out),
+      visibility 0s linear var(--dur-instant) !important;
+  }
+
+  .simon-left.active,
+  .tc.active,
+  #toast-notification.show {
+    transition:
+      opacity var(--dur-instant) var(--ease-out),
+      visibility 0s !important;
+  }
+
   .tc-img,
   .mobile-overlay,
   #simon-loading {
@@ -2337,7 +2579,6 @@ header .tanChiShe {
   .tc-main,
   .tc-main.active {
     transform: none;
-    filter: none;
   }
 
   .section-nav-pill,
@@ -2349,17 +2590,8 @@ header .tanChiShe {
     transform: none;
   }
 
-  .onoffswitch-label:active .onoffswitch-switch {
-    width: 14px;
-  }
-
-  .onoffswitch-checkbox:checked + .onoffswitch-label:active .onoffswitch-switch {
-    transform: translateX(-14px);
-  }
-
-  /* The drawer, hamburger, switch and copy icon change in place instead of sliding, morphing
+  /* The hamburger, switch and copy icon change in place instead of sliding, morphing
      or bouncing: only opacity and colour are left to transition. */
-  .simon-left,
   .mobile-menu-btn span,
   .onoffswitch-inner,
   .onoffswitch-switch,

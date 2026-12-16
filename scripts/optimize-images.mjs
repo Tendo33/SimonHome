@@ -116,7 +116,17 @@ const tasks = [
     height: 128,
     fit: "contain",
     options: { quality: 82 }
-  }
+  },
+  // Project app icons: one soft-3D series generated with c2a (prompts in static/img/projects/prompts.json),
+  // opaque full-bleed squares that fill the 52px tile edge to edge.
+  ...["markio", "simonhome", "data-tagger", "parq-cli", "uvm", "mynebula", "ideago", "moodshaker"].map((name) => ({
+    input: `static/img/projects/${name}.png`,
+    output: `static/img/optimized/projects/${name}-card.webp`,
+    width: 128,
+    height: 128,
+    fit: "cover",
+    options: { quality: 82 }
+  }))
 ];
 
 async function optimizeImage(task) {
