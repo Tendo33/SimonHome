@@ -418,10 +418,9 @@ function readDurationMs(document, name, fallback) {
 }
 
 /* ===== Contribution snake =====
-   The SVG from platane/snk is a 76s CSS animation over ~390 cells. As an <img> it ran forever and
-   re-laid out every frame even when nobody looked. It is now inlined into a shadow root (so its
-   :root variables and class names stay scoped) and rests on its first frame; it plays while a
-   pointer is over the bay or after the play button is pressed, and never while off-screen. */
+   The SVG from platane/snk is a 76s CSS animation over ~390 cells. Inlining it into a shadow root
+   keeps its :root variables and class names scoped while letting JS pause it when off-screen,
+   when the tab is hidden, under prefers-reduced-motion, or when the user clicks Pause. */
 const SNAKE_LOCAL = "./static/img/snake/github-snake";
 const SNAKE_REMOTE = "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake";
 const SNAKE_TAGS = new Set(["svg", "desc", "title", "style", "g", "rect", "path", "circle"]);
@@ -482,7 +481,7 @@ export function prepareSnakeSvg(text) {
   return new XMLSerializer().serializeToString(svg);
 }
 
-function setupSnake(windowObj, document) {
+export function setupSnake(windowObj, document) {
   const figure = document.querySelector(".tanChiShe");
   const canvas = document.getElementById("tanChiShe");
 
@@ -501,18 +500,19 @@ function setupSnake(windowObj, document) {
     ":host(:not(.is-playing)) *{animation-play-state:paused!important}</style>";
   let current = null;
   let pending = null;
-  let pinned = false;
-  let hovering = false;
+  // null = auto (play unless reduced motion); "play" / "pause" = explicit user choice via button.
+  let userIntent = null;
   let inView = true;
   let playing = false;
 
   function sync() {
-    // The pinned intent survives scrolling away; the snake simply waits until it is back in view.
-    playing = (pinned || (hovering && !prefersReducedMotion(windowObj))) && inView && !document.hidden;
+    // Auto-plays while visible (and not reduced motion); explicit user intent survives scrolling away.
+    const wantsPlay = userIntent === "play" || (userIntent !== "pause" && !prefersReducedMotion(windowObj));
+    playing = wantsPlay && inView && !document.hidden;
     canvas.classList.toggle("is-playing", playing);
     figure.classList.toggle("is-playing", playing);
     button?.setAttribute("aria-label", playing ? "暂停贪吃蛇" : "播放贪吃蛇");
-    // A fresher grid that arrived mid-run waits for the run to stop instead of restarting it.
+    // A fresher grid that arrived mid-run waits for the next pause/off-screen pause instead of restarting.
     if (!playing && pending) {
       const next = pending;
       pending = null;
@@ -558,26 +558,8 @@ function setupSnake(windowObj, document) {
 
   if (button) {
     button.hidden = false;
-    // The button answers for what is on screen: pausing a hover preview stops it until the
-    // pointer leaves and comes back.
     button.addEventListener("click", () => {
-      if (playing) {
-        pinned = false;
-        hovering = false;
-      } else {
-        pinned = true;
-      }
-      sync();
-    });
-  }
-
-  if (hasFinePointer(windowObj)) {
-    figure.addEventListener("pointerenter", () => {
-      hovering = true;
-      sync();
-    });
-    figure.addEventListener("pointerleave", () => {
-      hovering = false;
+      userIntent = playing ? "pause" : "play";
       sync();
     });
   }

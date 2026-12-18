@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { collectLauncherItems, prepareSnakeSvg } from "../static/js/app.js";
+import { collectLauncherItems, prepareSnakeSvg, setupSnake } from "../static/js/app.js";
 
 const read = (file) => readFileSync(path.join(process.cwd(), file), "utf8");
 const styleCss = read("static/css/style.css");
@@ -154,5 +154,72 @@ describe("contribution snake", () => {
 
   it("returns null for markup that is not an svg", () => {
     expect(prepareSnakeSvg("<html><body>rate limited</body></html>")).toBeNull();
+  });
+
+  it("auto-plays while visible, toggles via button, and pauses off-screen or under reduced motion", () => {
+    function mountSnake({ reduced = false } = {}) {
+      document.body.innerHTML = `
+        <figure class="tanChiShe">
+          <button class="tanChiShe-play" type="button" hidden></button>
+          <div id="tanChiShe" class="tanChiShe-canvas"></div>
+        </figure>
+      `;
+      let onIntersect = null;
+      const win = {
+        fetch: () => Promise.resolve({ ok: true, text: () => Promise.resolve(raw) }),
+        requestIdleCallback: () => {},
+        matchMedia: (query) => ({
+          matches: reduced && query === "(prefers-reduced-motion: reduce)",
+          addEventListener: () => {}
+        }),
+        IntersectionObserver: class {
+          constructor(cb) {
+            onIntersect = cb;
+          }
+          observe() {}
+        }
+      };
+      setupSnake(win, document);
+      return {
+        figure: document.querySelector(".tanChiShe"),
+        canvas: document.getElementById("tanChiShe"),
+        button: document.querySelector(".tanChiShe-play"),
+        setInView: (isIntersecting) => onIntersect?.([{ isIntersecting }])
+      };
+    }
+
+    const normal = mountSnake({ reduced: false });
+    expect(normal.figure.classList.contains("is-playing")).toBe(true);
+    expect(normal.canvas.classList.contains("is-playing")).toBe(true);
+    expect(normal.button.getAttribute("aria-label")).toBe("暂停贪吃蛇");
+
+    normal.setInView(false);
+    expect(normal.figure.classList.contains("is-playing")).toBe(false);
+    normal.setInView(true);
+    expect(normal.figure.classList.contains("is-playing")).toBe(true);
+
+    normal.button.click();
+    expect(normal.figure.classList.contains("is-playing")).toBe(false);
+    expect(normal.button.getAttribute("aria-label")).toBe("播放贪吃蛇");
+    normal.button.click();
+    expect(normal.figure.classList.contains("is-playing")).toBe(true);
+
+    const calm = mountSnake({ reduced: true });
+    expect(calm.figure.classList.contains("is-playing")).toBe(false);
+    calm.button.click();
+    expect(calm.figure.classList.contains("is-playing")).toBe(true);
+  });
+});
+
+describe("skills badges", () => {
+  const doc = new DOMParser().parseFromString(indexHtml, "text/html");
+
+  it("renders every AI/LLM skill badge with an inline icon and label", () => {
+    const badges = Array.from(doc.querySelectorAll(".skill-tags .skill-badge"));
+    expect(badges.length).toBeGreaterThanOrEqual(7);
+    badges.forEach((badge) => {
+      expect(badge.querySelector(".skill-badge-icon svg")).not.toBeNull();
+      expect(badge.textContent.trim().length).toBeGreaterThan(0);
+    });
   });
 });

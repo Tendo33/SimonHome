@@ -44,7 +44,7 @@
 :root {
   color-scheme: light;
   --svg-color: #ffffff;
-  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.0);
+  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.1);
   --page-bg-color: #2f6ca3;
   --main-text-color: #ffffff;
   --muted-text-color: rgba(240, 246, 255, 0.74);
