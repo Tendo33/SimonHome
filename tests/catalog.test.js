@@ -30,6 +30,16 @@ describe("card catalog in index.html", () => {
     doc.querySelectorAll(".title-count").forEach((count) => expect(count.textContent).toBe(""));
   });
 
+  it("uses one card structure, so a new card is a copy of any other", () => {
+    const shape = (el) => [el.localName, ...[...el.children].map(shape)];
+    const expected = ["a", ["div", ["h3"], ["p"]], ["div", ["img"]]];
+
+    doc.querySelectorAll(".projectList > *").forEach((card) => {
+      expect(shape(card), card.getAttribute("href")).toEqual(expected);
+      expect(card.getAttribute("rel"), card.getAttribute("href")).toBe("noopener noreferrer");
+    });
+  });
+
   it("derives group, host and icon treatment from the card", () => {
     expect(byTitle("Simon's Blog")).toMatchObject({ group: "Personal Sites", host: "blog.simonsun.cc", iconFrost: true });
     expect(byTitle("Markio")).toMatchObject({ group: "Projects", host: "Tendo33/markio", iconFrost: false });

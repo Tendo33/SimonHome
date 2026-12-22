@@ -33,10 +33,10 @@
 
 基于 [ZYYO666/homepage](https://github.com/ZYYO666/homepage) 二次开发，保留纯静态站点的轻量化部署方式，并补齐自动化测试、HTML 校验、断链检查与图片优化流水线：
 
-- **零框架与零打包器** — 首页核心内容直接写在 `index.html` 保证首屏直出；交互逻辑由原生 ES Module（`static/js/`）实现，无需前端框架或构建打包器。
+- **零框架与零打包器** — 首页核心内容直接写在 `index.html` 保证首屏直出；交互逻辑按功能拆成原生 ES Module（`static/js/features/`），无需前端框架或构建打包器。
 - **Nginx 静态直出与分层缓存** — 基于 `nginx:1.30.6-alpine` 镜像托管：HTML 禁用缓存以即时生效，`/static/` 启用 1 年 `immutable` 缓存与 Gzip 压缩，并配置自定义 `404.html`。
 - **Sharp 图片离线优化** — `npm run optimize:images` 将源图批量生成预模糊背景、社交预览图与多尺寸 WebP 至 `static/img/optimized/`，大体积源图由 `.dockerignore` 排除在镜像之外。
-- **三重 CI 质量门禁** — `npm run validate` 串联 Vitest + jsdom 冒烟测试、`html-validate` 结构校验与 `validate-links.mjs` 本地路径/外链检查，任何一项失败都会阻断镜像推送。
+- **三重 CI 质量门禁** — `npm run validate` 串联 Vitest + jsdom 测试（行为、架构约束、资源引用）与 `html-validate` 结构校验，任何一项失败都会阻断镜像推送。
 
 ## 快速开始
 
@@ -56,11 +56,11 @@ python3 -m http.server 8000
 
 ```bash
 npm run optimize:images    # 生成 static/img/optimized/ 下的 WebP 与 OG 产物
-npm run validate           # 依次执行冒烟测试 + HTML 校验 + 链接校验
+npm run validate           # 依次执行测试 + HTML 校验
 ```
 
 > [!TIP]
-> 更新首页 `Sites`、`Projects`、`Plugins` 卡片时请保留现有 DOM 结构与类名；替换背景图、头像或卡片图标源图后，务必先运行 `npm run optimize:images`，再跑 `npm run validate` 确认没有断链。
+> 新增卡片时复制任一现有卡片（计数与 ⌘K 索引自动更新）；替换背景图、头像或卡片图标源图后，务必先运行 `npm run optimize:images`，再跑 `npm run validate` 确认没有断链。
 
 ### Docker 部署
 
@@ -113,13 +113,12 @@ flowchart LR
 
 ### 质量门禁命令
 
-`npm run validate`（CI 在每次 PR 上执行同一命令）依次运行三项检查，也可单独执行 `npm test` 或 `npm run smoke`（`tests/homepage.smoke.test.js`）：
+`npm run validate`（CI 在每次 PR 上执行同一命令）依次运行两项检查：
 
 | 步骤 | 命令 | 检查内容 |
 | --- | --- | --- |
-| 冒烟测试 | `vitest run --environment jsdom` | 页面可加载，关键区块、主题脚本与交互元素完整 |
+| 测试 | `vitest run --environment jsdom` | 交互行为、架构分层、版本号与资源引用、主题与设计 token |
 | HTML 校验 | `html-validate index.html 404.html` | HTML 标签结构与属性合法性（遵循 `.htmlvalidate.json`） |
-| 链接校验 | `node scripts/validate-links.mjs` | 校验 `index.html` 中所有本地资源路径存在且外链协议合法 |
 
 ## 参考手册
 
@@ -141,10 +140,11 @@ flowchart LR
 index.html                主页入口与首屏内容
 404.html                  自定义 404 页面
 static/css/               主题变量（root.css）与主样式（style.css）
-static/js/                页面交互逻辑（app.js / script.js，ES Module）
+static/js/                script.js 入口、app.js 装配、features/ 功能模块、platform.js
 static/img/optimized/     运行时使用的优化图片产物
-scripts/                  optimize-images.mjs、validate-links.mjs
-tests/                    homepage.smoke.test.js（Vitest + jsdom）
+scripts/                  图片优化、版本同步、ego lite 性能与样式快照
+tests/                    按关注点划分的 Vitest + jsdom 测试
+docs/architecture/        架构地图、决策记录、任务池
 nginx.conf                静态托管、Gzip 与分层缓存配置
 Dockerfile                nginx:1.30.6-alpine 镜像定义与健康检查
 docker-compose*.yml       生产拉取配置与本地构建 override
@@ -153,7 +153,7 @@ docker-compose*.yml       生产拉取配置与本地构建 override
 ### 内容维护与镜像打包边界
 
 - **镜像瘦身**：`Dockerfile` 仅复制 `index.html`、`404.html`、`static/` 与 `nginx.conf`；`.dockerignore` 排除了 `docs/`、`node_modules/` 以及约 12 MB 的原始未压缩 PNG 源图（保留在仓库中供 `npm run optimize:images` 使用）。
-- **缓存策略**：`nginx.conf` 对 `/` 设置 `Cache-Control: no-cache, no-store, must-revalidate`；对 `/static/` 设置 `expires 1y` 与 `immutable`，资源 URL 通过查询参数版本号（如 `?v=1.4.1`）控制刷新。
+- **缓存策略**：`nginx.conf` 对 `/` 设置 `Cache-Control: no-cache, no-store, must-revalidate`；对 `/static/` 设置 `expires 1y` 与 `immutable`，资源 URL 通过查询参数版本号（如 `?v=1.4.1`）控制刷新；发版用 `npm version <x.y.z>`，会同步改写全部引用。
 - **容器健康检查**：容器每 30 秒通过 `wget -q -O /dev/null http://127.0.0.1/` 探测服务状态。
 
 </details>
