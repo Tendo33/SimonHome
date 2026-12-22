@@ -25,8 +25,3 @@ static/img/services/canvas.png
 static/img/services/moodshaker.png
 static/img/plugins/zhihu-md.png
 static/img/projects/
-
-# 早期模板遗留、任何页面都不引用
-static/img/services/Gemini.png
-static/img/services/Humanizeit.png
-static/img/services/Velaunch.png

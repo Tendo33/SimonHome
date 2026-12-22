@@ -43,7 +43,6 @@
 /* ===== Light Theme (default) ===== */
 :root {
   color-scheme: light;
-  --svg-color: #ffffff;
   --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.1);
   --page-bg-color: #2f6ca3;
   --main-text-color: #ffffff;
@@ -55,7 +54,6 @@
   --tooltip-bg-color: #0c2336;
   --tooltip-text-color: #f7fbff;
   --item-bg-color: rgba(7, 21, 36, 0.58);
-  --item-bg-end-color: rgba(7, 21, 36, 0.5);
   --item-hover-color: rgba(14, 33, 52, 0.76);
   --item-left-title-color: #ffffff;
   --item-left-text-color: #e6effa;
@@ -94,7 +92,6 @@
 /* ===== Dark Theme ===== */
 html[data-theme="Dark"] {
   color-scheme: dark;
-  --svg-color: #ffffff;
   /* two faint cool light pools give the glass cards something to sit on instead of flat black */
   --main-bg-color:
     radial-gradient(1100px 620px at 78% -8%, rgb(116 123 255 / 11%), transparent 62%),
@@ -110,7 +107,6 @@ html[data-theme="Dark"] {
   --tooltip-bg-color: rgb(238 243 248 / 96%);
   --tooltip-text-color: #111827;
   --item-bg-color: rgba(21, 27, 40, 0.8);
-  --item-bg-end-color: rgba(17, 22, 33, 0.76);
   --item-hover-color: rgba(30, 38, 54, 0.9);
   --item-left-title-color: #ffffff;
   --item-left-text-color: #a8b3c2;
