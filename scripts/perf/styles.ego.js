@@ -27,16 +27,16 @@ const CASES = {
   "1440-reduced": { ...desktop, theme: "Light", reduced: true },
   "1440-print": { ...desktop, theme: "Light", media: "print" },
   "1440-launcher": { ...desktop, theme: "Light", act: click(".launcher-trigger") },
-  "1440-preview": { ...desktop, theme: "Light", act: click('[data-preview-image$="qq.jpg"]') },
-  "1440-preview-dark": { ...desktop, theme: "Dark", act: click('[data-preview-image$="qq.jpg"]') },
+  "1440-preview": { ...desktop, theme: "Light", act: click('[data-preview-image*="qq.jpg"]') },
+  "1440-preview-dark": { ...desktop, theme: "Dark", act: click('[data-preview-image*="qq.jpg"]') },
   "1440-preview-closed": {
     ...desktop,
     theme: "Light",
-    act: `${click('[data-preview-image$="qq.jpg"]')}; setTimeout(() => ${click(".tc-close")}, 100)`
+    act: `${click('[data-preview-image*="qq.jpg"]')}; setTimeout(() => ${click(".tc-close")}, 100)`
   },
   "1440-toast": { ...desktop, theme: "Light", act: click("[data-copy-email]") },
   "390-drawer": { ...phone, theme: "Light", act: click(".mobile-menu-btn") },
-  "390-preview": { ...phone, theme: "Light", act: click('[data-preview-image$="qq.jpg"]') }
+  "390-preview": { ...phone, theme: "Light", act: click('[data-preview-image*="qq.jpg"]') }
 };
 
 const DUMP = () => {

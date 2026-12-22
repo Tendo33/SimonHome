@@ -26,6 +26,10 @@ describe("card catalog in index.html", () => {
     });
   });
 
+  it("leaves the section counts to be derived from the cards", () => {
+    doc.querySelectorAll(".title-count").forEach((count) => expect(count.textContent).toBe(""));
+  });
+
   it("derives group, host and icon treatment from the card", () => {
     expect(byTitle("Simon's Blog")).toMatchObject({ group: "Personal Sites", host: "blog.simonsun.cc", iconFrost: true });
     expect(byTitle("Markio")).toMatchObject({ group: "Projects", host: "Tendo33/markio", iconFrost: false });

@@ -4,8 +4,8 @@ import { REDUCED_MOTION_QUERY, prefersReducedMotion } from "../platform.js?v=1.4
    The SVG from platane/snk is a 76s CSS animation over ~390 cells. Inlining it into a shadow root
    keeps its :root variables and class names scoped while letting JS pause it when off-screen,
    when the tab is hidden, under prefers-reduced-motion, or when the user clicks Pause. */
-const SNAKE_LOCAL = "./static/img/snake/github-snake";
-const SNAKE_REMOTE = "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake";
+const SNAKE_LOCAL = "./static/img/snake/github-snake.svg?v=1.4.1";
+const SNAKE_REMOTE = "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake.svg";
 const SNAKE_TAGS = new Set(["svg", "desc", "title", "style", "g", "rect", "path", "circle"]);
 
 export function prepareSnakeSvg(text) {
@@ -124,12 +124,12 @@ export function setupSnake(windowObj, document) {
 
   // The same-origin snapshot paints at once; GitHub's daily build replaces it in idle time, and
   // only when it actually changed (re-parsing ~700 animated nodes is the expensive part).
-  fetchSvg(`${SNAKE_LOCAL}.svg`)
+  fetchSvg(SNAKE_LOCAL)
     .catch(() => null)
     .then(render)
     .then(() =>
       idle(() =>
-        fetchSvg(`${SNAKE_REMOTE}.svg`)
+        fetchSvg(SNAKE_REMOTE)
           .then((svg) => idle(() => render(svg)))
           .catch(() => {
             if (!current) {

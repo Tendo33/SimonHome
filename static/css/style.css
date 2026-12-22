@@ -1026,6 +1026,11 @@ html:not(.js) .tanChiShe-canvas {
   text-shadow: none;
 }
 
+/* scroll-reveal.js fills it in; without JavaScript there is no empty pill */
+.title-count:empty {
+  display: none;
+}
+
 @media (hover: hover) {
   .title:hover {
     text-shadow:

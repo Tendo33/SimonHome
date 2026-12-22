@@ -135,7 +135,7 @@ for (const [vp, theme] of matrix) {
   r.preview = await trace(async () => {
     await evalJs(`scrollTo(0, 0); window.__pp = __probe(1600); 1`);
     for (let i = 0; i < 5; i++) {
-      await evalJs(`document.querySelector('[data-preview-image$="qq.jpg"]').click(); 1`);
+      await evalJs(`document.querySelector('[data-preview-image*="qq.jpg"]').click(); 1`);
       await sleep(110);
       await evalJs(`document.querySelector(".tc-close").click(); 1`);
       await sleep(90);
@@ -197,7 +197,7 @@ if (!ONLY) {
   results.reduced = {
     runningAnimations: motion,
     previewHideMs: await hideMs(
-      `document.querySelector('[data-preview-image$="qq.jpg"]').click()`,
+      `document.querySelector('[data-preview-image*="qq.jpg"]').click()`,
       `document.querySelector(".tc-close").click()`,
       ".tc"
     ),

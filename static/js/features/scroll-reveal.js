@@ -5,7 +5,13 @@ export function setupScrollReveal(windowObj, document) {
   const sections = document.querySelectorAll(".scroll-rise");
 
   sections.forEach((section) => {
-    section.querySelectorAll(".projectItem").forEach((card, index) => {
+    const cards = section.querySelectorAll(".projectItem");
+    const count = section.querySelector(".title-count");
+    if (count) {
+      count.textContent = String(cards.length);
+    }
+
+    cards.forEach((card, index) => {
       card.style.setProperty("--i", String(index));
     });
   });
