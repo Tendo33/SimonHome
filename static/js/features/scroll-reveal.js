@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "../platform.js?v=1.4.1";
+import { prefersReducedMotion } from "../platform.js?v=1.4.2";
 
 /* ===== Sections rise in as they scroll into view ===== */
 export function setupScrollReveal(windowObj, document) {

@@ -14,8 +14,9 @@ const FEATURE_EDGES = { "copy-email": ["toast"], launcher: ["catalog"] };
 const modules = listFiles("static/js");
 const features = modules.filter((file) => file.startsWith("static/js/features/"));
 const code = (file) => read(file).replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "");
-const imports = (file) =>
-  [...read(file).matchAll(/^import .*?"(\.[^"?]+)[^"]*";/gm)].map((m) => path.posix.join(path.posix.dirname(file), m[1]));
+// Static, multi-line, side-effect, re-export and dynamic imports alike.
+const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.[^"'?]+)[^"']*["']/g;
+const imports = (file) => [...code(file).matchAll(IMPORT)].map((m) => path.posix.join(path.posix.dirname(file), m[1]));
 
 describe("module boundaries", () => {
   it("keeps to the three layers", () => {
@@ -42,6 +43,18 @@ describe("module boundaries", () => {
     }
   });
 
+  it("has no module that nothing imports", () => {
+    const reached = new Set();
+    const visit = (file) => {
+      if (reached.has(file)) return;
+      reached.add(file);
+      imports(file).forEach(visit);
+    };
+    visit("static/js/script.js");
+
+    expect(modules.filter((file) => !reached.has(file))).toEqual([]);
+  });
+
   it("has no import cycles", () => {
     const visit = (file, trail) => {
       expect(trail, `cycle: ${[...trail, file].join(" -> ")}`).not.toContain(file);
@@ -57,9 +70,10 @@ describe("module boundaries", () => {
     }
   });
 
-  it("receives window and document instead of reaching for the globals", () => {
+  it("uses the injected window instead of browser globals", () => {
+    const global = /(?<![.\w])(?:window|localStorage|getComputedStyle|matchMedia|setTimeout|clearTimeout|requestAnimationFrame)\b(?!Obj)/;
     for (const file of features) {
-      expect(code(file), file).not.toMatch(/(?<![.\w])window\./);
+      expect(code(file), file).not.toMatch(global);
     }
   });
 });

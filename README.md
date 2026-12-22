@@ -7,7 +7,7 @@
 <h3>SimonSun 的个人主页：原生 HTML + CSS + ES2022 纯静态站点，零框架、零打包器，由 Nginx Alpine 直接托管。</h3>
 
 <p>
-  <a href="package.json"><img src="https://img.shields.io/badge/Version-1.4.1-38BDF8?style=flat&labelColor=0D1117" alt="Version 1.4.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Version-1.4.2-38BDF8?style=flat&labelColor=0D1117" alt="Version 1.4.2" /></a>
   <a href="index.html"><img src="https://img.shields.io/badge/Stack-HTML_%2F_CSS_%2F_ES2022-1F2937?style=flat&labelColor=0D1117&logo=html5&logoColor=E5E7EB" alt="Vanilla HTML/CSS/ES2022" /></a>
   <a href="nginx.conf"><img src="https://img.shields.io/badge/Server-Nginx_Alpine-1F2937?style=flat&labelColor=0D1117&logo=nginx&logoColor=E5E7EB" alt="Nginx Alpine" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1F2937?style=flat&labelColor=0D1117" alt="MIT License" /></a>
@@ -153,7 +153,7 @@ docker-compose*.yml       生产拉取配置与本地构建 override
 ### 内容维护与镜像打包边界
 
 - **镜像瘦身**：`Dockerfile` 仅复制 `index.html`、`404.html`、`static/` 与 `nginx.conf`；`.dockerignore` 排除了 `docs/`、`node_modules/` 以及约 12 MB 的原始未压缩 PNG 源图（保留在仓库中供 `npm run optimize:images` 使用）。
-- **缓存策略**：`nginx.conf` 对 `/` 设置 `Cache-Control: no-cache, no-store, must-revalidate`；对 `/static/` 设置 `expires 1y` 与 `immutable`，资源 URL 通过查询参数版本号（如 `?v=1.4.1`）控制刷新；发版用 `npm version <x.y.z>`，会同步改写全部引用。
+- **缓存策略**：`nginx.conf` 对 `/` 设置 `Cache-Control: no-cache, no-store, must-revalidate`；对 `/static/` 设置 `expires 1y` 与 `immutable`，资源 URL 通过查询参数版本号（如 `?v=1.4.2`）控制刷新；发版用 `npm version <x.y.z>`，会同步改写全部引用。
 - **容器健康检查**：容器每 30 秒通过 `wget -q -O /dev/null http://127.0.0.1/` 探测服务状态。
 
 </details>

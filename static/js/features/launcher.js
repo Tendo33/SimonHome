@@ -1,5 +1,5 @@
-import { collectCatalog } from "./catalog.js?v=1.4.1";
-import { prefersReducedMotion, readDurationMs } from "../platform.js?v=1.4.1";
+import { collectCatalog } from "./catalog.js?v=1.4.2";
+import { prefersReducedMotion, readDurationMs } from "../platform.js?v=1.4.2";
 
 export function filterLauncherItems(items, query) {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);

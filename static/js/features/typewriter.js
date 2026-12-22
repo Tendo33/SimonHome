@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "../platform.js?v=1.4.1";
+import { prefersReducedMotion } from "../platform.js?v=1.4.2";
 
 /* ===== Typewriter: text stays in the DOM (and layout) the whole time; chars are revealed one by one ===== */
 export function prepareTypewriter(document, element) {

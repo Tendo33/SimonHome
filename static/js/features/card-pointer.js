@@ -1,4 +1,4 @@
-import { hasFinePointer, prefersReducedMotion } from "../platform.js?v=1.4.1";
+import { hasFinePointer, prefersReducedMotion } from "../platform.js?v=1.4.2";
 
 /* One pressed card at a time. Pointer events cover mouse, pen and touch; the release is
    listened for on the document, so pressing on one card and letting go on another can't

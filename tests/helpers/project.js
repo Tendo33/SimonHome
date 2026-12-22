@@ -10,7 +10,7 @@ export const parseHtml = (file = "index.html") => new DOMParser().parseFromStrin
 /** Repo-relative paths of every file under `dir`. */
 export function listFiles(dir) {
   return readdirSync(path.join(ROOT, dir), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
+    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
     .map((entry) => path.relative(ROOT, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 }
 

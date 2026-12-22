@@ -1,4 +1,4 @@
-import { showToast } from "./toast.js?v=1.4.1";
+import { showToast } from "./toast.js?v=1.4.2";
 
 function fallbackCopyText(document, text) {
   const textArea = document.createElement("textarea");

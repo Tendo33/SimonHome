@@ -17,14 +17,16 @@ const files = [
   )
 ];
 
+// The whole semver, prerelease included: matching only x.y.z left "-beta.1" behind on the next bump.
+const VERSION_QUERY = /\?v=\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]*[0-9A-Za-z])?/g;
+
 for (const file of files) {
   const before = readFileSync(file, "utf8");
   const after = before
-    .replace(/\?v=\d+\.\d+\.\d+/g, `?v=${version}`)
-    // README badge
-    .replace(/Version-\d+\.\d+\.\d+-/g, `Version-${version}-`)
-    .replace(/alt="Version \d+\.\d+\.\d+"/g, `alt="Version ${version}"`)
-    .replace(/（如 `\?v=[\d.]+`）/g, `（如 \`?v=${version}\`）`);
+    .replace(VERSION_QUERY, `?v=${version}`)
+    // README badge (shields.io writes a literal hyphen as two)
+    .replace(/Version-.+?-38BDF8/g, `Version-${version.replaceAll("-", "--")}-38BDF8`)
+    .replace(/alt="Version [^"]+"/g, `alt="Version ${version}"`);
 
   if (after !== before) {
     writeFileSync(file, after);

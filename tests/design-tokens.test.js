@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { COMPACT_MAX_WIDTH } from "../static/js/platform.js";
 import { listFiles, read } from "./helpers/project.js";
 
 const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -41,6 +42,12 @@ describe("design tokens", () => {
     const [light, dark] = rootCss.split('html[data-theme="Dark"]');
 
     expect([...names(dark, DEFINITION)].filter((name) => !names(light, DEFINITION).has(name))).toEqual([]);
+  });
+
+  it("switches to the compact layout at the width scripts assume", () => {
+    expect(styleCss).toContain(`@media (max-width: ${COMPACT_MAX_WIDTH}px)`);
+    // The complement, so fractional widths under zoom never fall between the two.
+    expect(styleCss).toContain(`@media not all and (max-width: ${COMPACT_MAX_WIDTH}px)`);
   });
 
   it("uses only the agreed breakpoints", () => {

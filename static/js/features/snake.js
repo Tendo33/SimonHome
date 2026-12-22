@@ -1,10 +1,10 @@
-import { REDUCED_MOTION_QUERY, prefersReducedMotion } from "../platform.js?v=1.4.1";
+import { REDUCED_MOTION_QUERY, prefersReducedMotion } from "../platform.js?v=1.4.2";
 
 /* ===== Contribution snake =====
    The SVG from platane/snk is a 76s CSS animation over ~390 cells. Inlining it into a shadow root
    keeps its :root variables and class names scoped while letting JS pause it when off-screen,
    when the tab is hidden, under prefers-reduced-motion, or when the user clicks Pause. */
-const SNAKE_LOCAL = "./static/img/snake/github-snake.svg?v=1.4.1";
+const SNAKE_LOCAL = "./static/img/snake/github-snake.svg?v=1.4.2";
 const SNAKE_REMOTE = "https://raw.githubusercontent.com/Tendo33/Tendo33/output/github-snake.svg";
 const SNAKE_TAGS = new Set(["svg", "desc", "title", "style", "g", "rect", "path", "circle"]);
 

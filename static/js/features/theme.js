@@ -1,4 +1,4 @@
-import { matchesMedia, prefersReducedMotion, readDurationMs, readToken } from "../platform.js?v=1.4.1";
+import { matchesMedia, prefersReducedMotion, readDurationMs, readToken } from "../platform.js?v=1.4.2";
 
 /* Theme state: the stored choice wins, otherwise the system preference. index.html and 404.html
    repeat this rule in an inline script to paint the right theme first; tests/theme.test.js keeps

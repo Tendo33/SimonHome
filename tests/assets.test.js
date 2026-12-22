@@ -41,7 +41,8 @@ describe("static assets", () => {
       (file) => !used.has(file) && !inputs.includes(file) && !file.endsWith("/prompts.json")
     );
 
-    expect(orphans.filter((file) => !/^static\/(js|css)\//.test(file))).toEqual([]);
+    // Modules are reached through imports; architecture.test.js checks none is left behind.
+    expect(orphans.filter((file) => !file.startsWith("static/js/"))).toEqual([]);
   });
 
   it("ships image outputs but not their sources", () => {
@@ -66,17 +67,22 @@ describe("static assets", () => {
 describe("cache busting", () => {
   // /static/ is served immutable, so a reference without the current version can go stale for a year.
   it("uses the package version everywhere a version is written", () => {
-    const refs = SOURCES.flatMap((file) => [...read(file).matchAll(/\?v=([\d.]+)/g)].map((m) => m[1]));
+    const refs = SOURCES.flatMap((file) => [...read(file).matchAll(/\?v=([\w.-]+)/g)].map((m) => m[1]));
 
     expect(new Set(refs)).toEqual(new Set([version]));
   });
 
-  it("versions every local reference in the pages", () => {
-    for (const page of PAGES) {
-      for (const [, ref] of read(page).matchAll(/(?:src|href|data-preview-image)="((?:\.?\/)static\/[^"]+)"/g)) {
-        expect(ref, page).toContain(`?v=${version}`);
+  it("versions every local reference", () => {
+    // HTML attributes (og:image included), CSS url() and path strings in scripts.
+    const local = /(?:["'(])((?:(?:\.{1,2}|https:\/\/simonsun\.cc)?\/(?:static\/)?)(?:[\w-]+\/)*[\w-]+\.(?:css|js|svg|png|jpe?g|webp|ico|woff2))([^"')\s]*)/g;
+    let checked = 0;
+    for (const file of SOURCES) {
+      for (const [, target, query] of read(file).matchAll(local)) {
+        expect(query, `${file} -> ${target}`).toBe(`?v=${version}`);
+        checked += 1;
       }
     }
+    expect(checked).toBeGreaterThan(40);
   });
 
   it("versions every module import", () => {
