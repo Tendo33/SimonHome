@@ -1642,7 +1642,19 @@ footer {
 }
 
 /* ===== Image Popup ===== */
+.tc::backdrop {
+  background: transparent; /* .tc paints its own dim, so it can fade */
+}
+
 .tc {
+  /* a <dialog> for focus and Esc; the user-agent box styles are not wanted */
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
   position: fixed;
   display: flex;
   visibility: hidden;

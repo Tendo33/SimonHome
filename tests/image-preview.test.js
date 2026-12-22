@@ -15,14 +15,13 @@ describe("image preview", () => {
     trigger.click();
 
     expect(dialog.classList.contains("active")).toBe(true);
-    expect(dialog.hidden).toBe(false);
-    expect(document.activeElement).toBe(dialog);
+    expect(dialog.open).toBe(true);
     expect(document.querySelector(".tc-img").getAttribute("src")).toBe(trigger.dataset.previewImage);
 
     document.querySelector(".tc-close").click();
 
     expect(dialog.classList.contains("active")).toBe(false);
-    expect(dialog.hidden).toBe(true);
+    expect(dialog.open).toBe(false);
     expect(document.activeElement).toBe(trigger);
   });
 });

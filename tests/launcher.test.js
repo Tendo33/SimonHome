@@ -22,10 +22,6 @@ describe("launcher filtering", () => {
 describe("launcher dialog", () => {
   beforeEach(() => {
     mountIndex();
-    // jsdom has no modal dialogs.
-    const dialog = document.getElementById("launcher");
-    dialog.showModal = () => dialog.setAttribute("open", "");
-    dialog.close = () => dialog.removeAttribute("open");
   });
 
   it("opens what is typed when Enter follows immediately", () => {

@@ -14,20 +14,14 @@ export function setupImagePreview(windowObj, document) {
     return dialog.classList.contains("active");
   }
 
-  function focusDialog() {
-    if (typeof dialog.focus === "function") {
-      dialog.focus();
-    }
-  }
-
   function showImage() {
     image.classList.add("is-loaded");
   }
 
   function close() {
     // Keep the picture until the fade-out is over, otherwise the panel collapses to the 1px
-    // placeholder mid-exit. .tc is display:flex, so [hidden] does not remove it from layout
-    // and the exit transition still runs.
+    // placeholder mid-exit. .tc is display:flex even when closed, so close() does not remove it
+    // from layout and the exit transition still runs.
     windowObj.clearTimeout(cleanTimerId);
     cleanTimerId = windowObj.setTimeout(() => {
       if (!isActive()) {
@@ -38,8 +32,9 @@ export function setupImagePreview(windowObj, document) {
     }, readDurationMs(document, "--dur-fast", 160) * 2);
     dialog.classList.remove("active");
     panel.classList.remove("active");
-    dialog.hidden = true;
-    dialog.removeAttribute("tabindex");
+    if (dialog.open) {
+      dialog.close();
+    }
 
     if (lastTrigger && typeof lastTrigger.focus === "function") {
       lastTrigger.focus();
@@ -70,8 +65,6 @@ export function setupImagePreview(windowObj, document) {
       showImage();
     }
 
-    dialog.hidden = false;
-
     // Grow out of the icon that was pressed, so the panel says where it came from.
     if (trigger?.getBoundingClientRect) {
       const rect = trigger.getBoundingClientRect();
@@ -80,37 +73,13 @@ export function setupImagePreview(windowObj, document) {
       panel.style.transformOrigin = `${originX}px ${originY}px`;
     }
 
-    dialog.tabIndex = -1;
     dialog.classList.add("active");
     panel.classList.add("active");
-    focusDialog();
-  }
 
-  function onDialogClick(event) {
-    if (event.target === dialog) {
-      close();
+    // Only now: showModal() moves focus inside, which a still-invisible dialog cannot take.
+    if (!dialog.open) {
+      dialog.showModal();
     }
-  }
-
-  function trapFocus(event) {
-    if (!isActive() || event.key !== "Tab") {
-      return;
-    }
-
-    const focusTargets = [dialog, closeButton].filter(Boolean);
-    const currentIndex = focusTargets.indexOf(document.activeElement);
-    const lastIndex = focusTargets.length - 1;
-
-    event.preventDefault();
-
-    if (event.shiftKey) {
-      const nextIndex = currentIndex <= 0 ? lastIndex : currentIndex - 1;
-      focusTargets[nextIndex].focus();
-      return;
-    }
-
-    const nextIndex = currentIndex === lastIndex ? 0 : currentIndex + 1;
-    focusTargets[nextIndex].focus();
   }
 
   // The picture fades in once it has really loaded, instead of popping in over the placeholder.
@@ -131,20 +100,26 @@ export function setupImagePreview(windowObj, document) {
     image.classList.add("is-error");
   });
 
-  dialog.addEventListener("click", onDialogClick);
-  panel.addEventListener("click", (event) => event.stopPropagation());
-
-  if (closeButton) {
-    closeButton.addEventListener("click", close);
-  }
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isActive()) {
+  // Clicking the backdrop lands on the <dialog> element itself.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
       close();
-    } else {
-      trapFocus(event);
     }
   });
+
+  // Esc goes through the same exit. A browser may still force the dialog shut on a repeated
+  // Esc; "close" then brings the classes back in line.
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener("close", () => {
+    if (isActive()) {
+      close();
+    }
+  });
+
+  closeButton.addEventListener("click", close);
 
   document.querySelectorAll("[data-preview-image]").forEach((button) => {
     button.addEventListener("click", () => open(button.dataset.previewImage, button));

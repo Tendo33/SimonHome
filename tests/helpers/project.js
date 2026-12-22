@@ -19,4 +19,9 @@ export function mountIndex() {
   const body = parseHtml().body;
   body.querySelectorAll("script, noscript").forEach((node) => node.remove());
   document.body.innerHTML = body.innerHTML;
+  // jsdom has no modal dialogs.
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.showModal = () => dialog.setAttribute("open", "");
+    dialog.close = () => dialog.removeAttribute("open");
+  });
 }

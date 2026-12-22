@@ -258,7 +258,8 @@ export function setupLauncher(windowObj, document) {
   triggers.forEach((trigger) => trigger.addEventListener("click", open));
 
   document.addEventListener("keydown", (event) => {
-    if (document.querySelector(".tc.active")) {
+    // Never stack on top of another modal.
+    if (!dialog.open && document.querySelector("dialog[open]")) {
       return;
     }
 
