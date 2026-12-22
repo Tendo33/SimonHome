@@ -12,7 +12,8 @@
     "validate": "npm run test && npm run validate:html && npm run validate:links",
     "optimize:images": "node scripts/optimize-images.mjs",
     "perf": "node scripts/perf/ego.mjs run",
-    "shots": "node scripts/perf/ego.mjs shots"
+    "shots": "node scripts/perf/ego.mjs shots",
+    "styles": "node scripts/perf/ego.mjs styles"
   },
   "devDependencies": {
     "html-validate": "^11.18.0",

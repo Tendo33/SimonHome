@@ -22,8 +22,8 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const [scenario = "run", ...args] = process.argv.slice(2);
-if (!["run", "shots"].includes(scenario)) {
-  console.error(`unknown scenario "${scenario}" (run | shots)`);
+if (!["run", "shots", "styles"].includes(scenario)) {
+  console.error(`unknown scenario "${scenario}" (run | shots | styles)`);
   process.exit(2);
 }
 
