@@ -1,4 +1,4 @@
-import { hasFinePointer, prefersReducedMotion } from "../platform.js?v=1.4.2";
+import { hasFinePointer, prefersReducedMotion } from "../platform.js?v=1.4.3";
 
 /* ===== Background parallax: frame-rate-independent damped lerp (0% idle CPU) ===== */
 export function setupParallax(windowObj, document) {

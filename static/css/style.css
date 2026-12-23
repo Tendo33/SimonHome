@@ -1,21 +1,21 @@
 /* ===== Font Faces ===== */
 @font-face {
   font-family: "Ubuntu";
-  src: url(../fonts/Ubuntu-Regular.woff2?v=1.4.2) format("woff2");
+  src: url(../fonts/Ubuntu-Regular.woff2?v=1.4.3) format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Ubuntu";
-  src: url(../fonts/Ubuntu-Bold.woff2?v=1.4.2) format("woff2");
+  src: url(../fonts/Ubuntu-Bold.woff2?v=1.4.3) format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Pacifico";
-  src: url(../fonts/Pacifico-Regular.woff2?v=1.4.2) format("woff2");
+  src: url(../fonts/Pacifico-Regular.woff2?v=1.4.3) format("woff2");
   font-display: swap;
 }
 
@@ -187,6 +187,21 @@ html.theme-iris::view-transition-old(root) {
   flex-direction: row;
 }
 
+/* ===== Panels =====
+   Every box that holds content is the same dark glass: one fill, sheen, edge, radius and shadow. */
+.left-div,
+.tanChiShe,
+.projectItem,
+.skill {
+  border-radius: 12px;
+  background-color: var(--item-bg-color);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 48px);
+  border: 1px solid var(--card-border-color);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
 /* ===== Left Sidebar ===== */
 .simon-left {
   overflow-y: auto;
@@ -235,14 +250,8 @@ html[data-theme="Dark"] .index-logo {
 .left-div {
   flex-shrink: 0;
   width: 100%;
-  border-radius: 16px;
   margin-top: 14px;
-  padding: 16px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 6%), transparent 45%);
-  border: 1px solid var(--card-border-color);
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 14px;
 }
 
 .left-des {
@@ -273,8 +282,7 @@ html[data-theme="Dark"] .index-logo {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 5px;
-  padding: 11px;
+  gap: 6px;
 }
 
 .left-tag-item {
@@ -285,21 +293,15 @@ html[data-theme="Dark"] .index-logo {
   padding: 3px 9px;
   line-height: 1.35;
   font-size: 12.5px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--left-tag-item);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 /* Tags are not links: hover only warms the colour, nothing lifts as if it could be pressed */
 @media (hover: hover) {
   .left-tag-item:hover {
     background: var(--left-tag-hover);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 24%);
   }
 }
 
@@ -310,7 +312,7 @@ html[data-theme="Dark"] .index-logo {
   min-height: 190px;
   display: flex;
   flex-direction: column;
-  padding: 10px 16px 8px;
+  padding-bottom: 8px;
 }
 
 .left-time-title {
@@ -318,7 +320,6 @@ html[data-theme="Dark"] .index-logo {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-left: 2px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -339,7 +340,9 @@ html[data-theme="Dark"] .index-logo {
   width: 100%;
   font-size: 13px;
   line-height: 1.45;
-  padding: 0 0 22px 8px;
+  /* the dots line up with the title; the pulled-out edge leaves room for the first dot's halo */
+  margin-left: -4px;
+  padding: 0 0 22px 7px;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* fade the edges so it reads as scrollable */
@@ -466,32 +469,6 @@ html.is-header-off .gradientText {
   100% {
     background-position: 100%;
   }
-}
-
-.neonText {
-  color: #fff;
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 45%),
-    0 0 8px var(--text-glow-color),
-    0 0 16px var(--text-glow-color);
-  font-weight: 700;
-}
-
-.textBackground {
-  display: inline-block;
-  font-weight: 700;
-  background: var(--text-bg-color);
-  border-radius: 6px;
-  font-size: 16.5px;
-  line-height: 1.35;
-  margin: 0 1px;
-  padding: 1px 6px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
-  text-shadow: none;
-}
-
-header .description:nth-of-type(2) .textBackground {
-  margin-right: 0;
 }
 
 /* ===== Icon Bar ===== */
@@ -713,13 +690,7 @@ header .description:nth-of-type(2) .textBackground {
    (app.js setupSnake). */
 .tanChiShe {
   margin: 8px 0 0;
-  padding: 10px 14px 12px;
-  border-radius: 14px;
-  background: var(--item-bg-color);
-  border: 1px solid var(--card-border-color);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 10px 14px 18px;
 }
 
 .tanChiShe[hidden] {
@@ -731,7 +702,7 @@ header .description:nth-of-type(2) .textBackground {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   font-size: 12.5px;
   color: var(--muted-text-color);
 }
@@ -795,12 +766,12 @@ header .description:nth-of-type(2) .textBackground {
   transform: scale(0.95);
 }
 
-/* the box is reserved before the SVG arrives, so nothing below it moves; on wide screens the
-   bay keeps the card grid's width but the grid itself stops at its native 880px */
+/* the box is reserved before the SVG arrives, so nothing below it moves. In the 880x168 view box
+   the day grid is only 844 wide (x 2-846, y 2-110), so the box hangs out by the blank margin and
+   the grid itself lines up with the heading; one row stays free above and below for the snake */
 .tanChiShe-canvas {
-  width: 100%;
-  max-width: 880px;
-  margin-inline: auto;
+  width: calc(880 / 844 * 100%);
+  margin: calc(-16 / 844 * 100%) calc(-18 / 844 * 100%) calc(-26 / 844 * 100%);
   aspect-ratio: 880 / 168;
   /* The bay is dark glass in both themes, so the grid uses one dark-surface ramp: empty days
      are a faint frost, busy days climb to GitHub's brightest green. The SVG ships without
@@ -1052,26 +1023,18 @@ html:not(.js) .tanChiShe-canvas {
    every pointer frame (visible flicker on Chromium). */
 .projectItem {
   display: flex;
-  align-items: center;
+  /* top-aligned, so titles and icons share a line across a row however long the text is */
+  align-items: flex-start;
   gap: 12px;
-  background-color: var(--item-bg-color);
-  border: 1px solid var(--card-border-color);
-  border-radius: 12px;
-  padding: 16px 18px;
-  min-height: 106px;
+  padding: 18px;
   height: 100%;
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.14),
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   position: relative;
   isolation: isolate;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 45%);
 }
 
 /* Hover only where there is a real pointer: a touch screen would keep the lift after a tap */
@@ -1129,14 +1092,13 @@ html:not(.js) .tanChiShe-canvas {
     color var(--dur-base) var(--ease-out);
   color: var(--item-left-title-color);
   letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
 }
 
 .projectItemLeft {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  padding-top: 2px;
 }
 
 @media (hover: hover) {
@@ -1243,12 +1205,6 @@ html:not(.js) .tanChiShe-canvas {
   padding: 20px;
   width: 100%;
   min-height: 92px;
-  border-radius: 12px;
-  background: var(--item-bg-color);
-  border: 1px solid var(--card-border-color);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1261,7 +1217,7 @@ html:not(.js) .tanChiShe-canvas {
 }
 
 .skill img {
-  width: 820px;
+  width: 880px;
   max-width: 100%;
   height: auto;
   display: block;
@@ -1273,7 +1229,6 @@ html:not(.js) .tanChiShe-canvas {
   flex-wrap: wrap;
   gap: 8px 10px;
   width: 100%;
-  max-width: 820px;
   margin: 0;
   padding: 14px 0 0;
   border-top: 1px solid rgb(255 255 255 / 10%);
@@ -1284,72 +1239,27 @@ html:not(.js) .tanChiShe-canvas {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px 5px 6px;
-  border-radius: 10px;
+  padding: 9px 12px 9px 10px;
+  border-radius: 8px;
   background: #242938;
-  border: 1px solid rgb(255 255 255 / 12%);
-  box-shadow:
-    0 2px 6px rgb(0 0 0 / 20%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
   color: #eef2f7;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
   .skill-badge:hover {
-    background: #2b3143;
-    border-color: var(--card-border-hover);
+    background: #323a4f;
   }
 }
 
-.skill-badge-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 8%);
-}
-
 .skill-badge-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   display: block;
-}
-
-.skill-badge-icon--llm {
-  background: rgb(167 139 250 / 16%);
-}
-
-.skill-badge-icon--agent {
-  background: rgb(52 211 153 / 15%);
-}
-
-.skill-badge-icon--mcp {
-  background: rgb(241 245 249 / 12%);
-}
-
-.skill-badge-icon--vllm {
-  background: rgb(48 162 255 / 16%);
-}
-
-.skill-badge-icon--langchain {
-  background: rgb(127 200 255 / 15%);
-}
-
-.skill-badge-icon--openai {
-  background: #10a37f;
-}
-
-.skill-badge-icon--sft {
-  background: rgb(251 191 36 / 15%);
 }
 
 /* ===== Footer ===== */
@@ -1496,12 +1406,6 @@ footer {
     gap: 10px;
   }
 
-  .site-card,
-  .project-card {
-    height: auto;
-    min-height: 82px;
-  }
-
   .simon-right {
     width: 100%;
     padding: 16px 16px 48px;
@@ -1524,6 +1428,10 @@ footer {
   .iconContainer {
     margin-top: 14px;
     padding-bottom: 12px;
+  }
+
+  .tanChiShe {
+    padding-bottom: 14px;
   }
 
   .section-nav {
@@ -1574,8 +1482,7 @@ footer {
   }
 
   .projectItem {
-    padding: 13px 14px;
-    align-items: center;
+    padding: 14px;
   }
 
   /* Two columns only once a card can hold a long unbroken title (e.g. MoodShakerFront) */
@@ -1589,11 +1496,6 @@ footer {
   .projectItemLeft p {
     font-size: 13px;
     margin-top: 4px;
-  }
-
-  .projectItemLeft h3 {
-    font-size: 16px;
-    overflow-wrap: anywhere;
   }
 
   .projectItemRight {
@@ -2135,12 +2037,6 @@ header .tanChiShe {
   visibility: hidden;
 }
 
-/* neon word pills stay invisible until their first letter is typed */
-.textBackground:has(> .tw-pending:first-child) {
-  background: transparent;
-  box-shadow: none;
-}
-
 .tw-caret {
   display: inline-block;
   width: 2px;
@@ -2462,14 +2358,6 @@ html[data-theme="Dark"] .launcher-input::placeholder {
 
   .left-div {
     margin-top: 10px;
-  }
-
-  .left-des {
-    padding: 14px 18px;
-  }
-
-  .left-tag {
-    padding: 12px;
   }
 
   .left-tag-item {

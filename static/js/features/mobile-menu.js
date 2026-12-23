@@ -1,4 +1,4 @@
-import { COMPACT_MAX_WIDTH } from "../platform.js?v=1.4.2";
+import { COMPACT_MAX_WIDTH } from "../platform.js?v=1.4.3";
 
 export function setupMobileMenu(windowObj, document) {
   const menuBtn = document.querySelector(".mobile-menu-btn");
