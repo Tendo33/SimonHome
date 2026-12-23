@@ -24,4 +24,16 @@ describe("image preview", () => {
     expect(dialog.open).toBe(false);
     expect(document.activeElement).toBe(trigger);
   });
+
+  it("still opens and closes on Esc where <dialog> is unsupported", () => {
+    const dialog = document.querySelector(".tc");
+    dialog.showModal = undefined;
+    setupImagePreview(window, document);
+
+    document.querySelector("[data-preview-image]").click();
+    expect(dialog.classList.contains("active")).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(dialog.classList.contains("active")).toBe(false);
+  });
 });

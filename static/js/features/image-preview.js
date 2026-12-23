@@ -9,6 +9,8 @@ export function setupImagePreview(windowObj, document) {
   const BLANK = image.getAttribute("src");
   let lastTrigger = null;
   let cleanTimerId = 0;
+  // Browsers without <dialog> still get the popup; they only lose the top layer and focus trap.
+  const canShowModal = typeof dialog.showModal === "function";
 
   function isActive() {
     return dialog.classList.contains("active");
@@ -77,7 +79,9 @@ export function setupImagePreview(windowObj, document) {
     panel.classList.add("active");
 
     // Only now: showModal() moves focus inside, which a still-invisible dialog cannot take.
-    if (!dialog.open) {
+    if (!canShowModal) {
+      closeButton.focus();
+    } else if (!dialog.open) {
       dialog.showModal();
     }
   }
@@ -120,6 +124,14 @@ export function setupImagePreview(windowObj, document) {
   });
 
   closeButton.addEventListener("click", close);
+
+  if (!canShowModal) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isActive()) {
+        close();
+      }
+    });
+  }
 
   document.querySelectorAll("[data-preview-image]").forEach((button) => {
     button.addEventListener("click", () => open(button.dataset.previewImage, button));

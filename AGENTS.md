@@ -8,12 +8,12 @@
 | 需求 | 唯一修改点 |
 | --- | --- |
 | 增删改卡片 | `index.html` 对应 `.projectList`（复制任一张卡片；计数和 ⌘K 索引自动更新） |
-| 颜色、时长、缓动 | `static/css/root.css` |
-| 样式 | `static/css/style.css`，只用 token，只用既定断点 |
+| 颜色、时长、缓动 token | `static/css/root.css`（组件里写死的色值仍在 `style.css`，就地改） |
+| 样式 | `static/css/style.css`，新样式优先用 token，只用既定断点 |
 | 某项交互 | `static/js/features/<name>.js`，在 `static/js/app.js` 装配 |
 | 媒体查询、读取 CSS token | `static/js/platform.js` |
 | 图片压缩规则 | `scripts/image-tasks.mjs`（源图同时写进 `.dockerignore`） |
-| 版本号 | `npm version <x.y.z>`，不要手改 `?v=` |
+| 版本号 | `npm version <x.y.z> --no-git-tag-version`，不要手改 `?v=`（不带该参数会提交并打 `v*` tag，只在发版时用） |
 
 ## 验证
 

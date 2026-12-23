@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run --environment jsdom",
-    "test:watch": "vitest --environment jsdom",
+    "test": "vitest run --dir tests --environment jsdom",
+    "test:watch": "vitest --dir tests --environment jsdom",
     "validate:html": "html-validate index.html 404.html",
     "validate": "npm run test && npm run validate:html",
     "version": "node scripts/sync-version.mjs && git add -u",

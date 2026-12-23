@@ -56,7 +56,7 @@ describe("motion grammar", () => {
 
   // Layout-affecting transitions are allowed only inside the section nav, which has
   // `contain: layout`: the pill resizes per label, and the back-to-top slot opens once when the
-  // bar sticks (measured by scripts/perf/run.mjs, see docs/plans/ui-motion-plan.md P1-4).
+  // bar sticks (measured by scripts/perf/run.ego.js, see docs/plans/ui-motion-plan.md P1-4).
   const LAYOUT_WHITELIST = /\.section-nav-(pill|top)\b/;
 
   it("never transitions height, and width/margin only inside the contained section nav", () => {
