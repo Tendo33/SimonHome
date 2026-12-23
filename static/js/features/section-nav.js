@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "../platform.js?v=1.4.2";
+import { prefersReducedMotion } from "../platform.js?v=1.4.3";
 
 /* ===== Section quick-jump nav: Apple segmented gliding pill + smooth stuck bar ===== */
 export function setupSectionNav(windowObj, document) {

@@ -1,4 +1,4 @@
-import { readDurationMs } from "../platform.js?v=1.4.2";
+import { readDurationMs } from "../platform.js?v=1.4.3";
 
 export function setupImagePreview(windowObj, document) {
   const dialog = document.querySelector(".tc");

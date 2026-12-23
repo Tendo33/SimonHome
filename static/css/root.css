@@ -43,13 +43,12 @@
 /* ===== Light Theme (default) ===== */
 :root {
   color-scheme: light;
-  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.2);
+  --main-bg-color: url(../img/optimized/background-blur.webp?v=1.4.3);
   --page-bg-color: #2f6ca3;
   --main-text-color: #ffffff;
   --muted-text-color: rgba(240, 246, 255, 0.74);
   --gradient: linear-gradient(120deg, #ffd166, #ff6b9d 36%, #7de2ff 74%);
   --purple-text-color: #5965ff;
-  --text-bg-color: rgba(11, 30, 48, 0.86);
   --text-glow-color: rgb(90 132 255 / 64%);
   --tooltip-bg-color: #0c2336;
   --tooltip-text-color: #f7fbff;
@@ -58,8 +57,8 @@
   --item-left-title-color: #ffffff;
   --item-left-text-color: #e6effa;
   --footer-text-color: rgba(255, 255, 255, 0.9);
-  --left-tag-item: rgba(10, 28, 46, 0.44);
-  --left-tag-hover: rgba(18, 44, 70, 0.68);
+  --left-tag-item: rgb(255 255 255 / 10%);
+  --left-tag-hover: rgb(255 255 255 / 18%);
   --panel-bg-color: rgba(248, 250, 252, 0.97);
   --panel-text-color: #0f172a;
   --card-border-color: rgba(255, 255, 255, 0.18);
@@ -102,7 +101,6 @@ html[data-theme="Dark"] {
   --muted-text-color: #93a1b5;
   --gradient: linear-gradient(120deg, rgb(146, 86, 255), #f76cc6 34%, rgb(255, 255, 255) 68%);
   --purple-text-color: #848bff;
-  --text-bg-color: rgba(34, 20, 66, 0.88);
   --text-glow-color: rgb(124 132 255 / 72%);
   --tooltip-bg-color: rgb(238 243 248 / 96%);
   --tooltip-text-color: #111827;
@@ -111,8 +109,8 @@ html[data-theme="Dark"] {
   --item-left-title-color: #ffffff;
   --item-left-text-color: #a8b3c2;
   --footer-text-color: #93a1b5;
-  --left-tag-item: rgba(30, 36, 46, 0.85);
-  --left-tag-hover: rgba(44, 52, 66, 0.95);
+  --left-tag-item: rgb(255 255 255 / 7%);
+  --left-tag-hover: rgb(255 255 255 / 13%);
   --panel-bg-color: rgba(22, 26, 35, 0.98);
   --panel-text-color: #eef2f7;
   --card-border-color: rgba(255, 255, 255, 0.12);

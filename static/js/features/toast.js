@@ -1,4 +1,4 @@
-import { prefersReducedMotion, readDurationMs, readToken } from "../platform.js?v=1.4.2";
+import { prefersReducedMotion, readDurationMs, readToken } from "../platform.js?v=1.4.3";
 
 // One toast, reused. A new message replaces the current one in place instead of
 // queueing behind it, so repeated clicks never stretch the wait.
