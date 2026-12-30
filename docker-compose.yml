@@ -8,5 +8,10 @@ services:
   web:
     image: ghcr.io/tendo33/simonhome:${IMAGE_TAG:-latest}
     ports:
-      - "8443:80"
+      - "127.0.0.1:${HOST_PORT:-8443}:80"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
